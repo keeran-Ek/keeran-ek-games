@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KEERAN EK GAMES</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#100d20;
+ color:white;
+ text-align:center;
+}
+header{padding:30px 15px;background:#21163e}
+h1{color:#b99aff;font-size:30px;margin:5px}
+header p{color:#ddd}
+.container{padding:20px;max-width:600px;margin:auto}
+.card{
+ background:#211a38;
+ padding:22px;
+ border-radius:18px;
+ border:1px solid #493477;
+ margin:15px 0;
+}
+button{
+ background:#9560ff;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:14px 25px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.96)}
+.stats{
+ display:flex;
+ justify-content:space-around;
+ margin:20px 0;
+ font-size:18px;
+}
+#arena{
+ height:300px;
+ background:#100d20;
+ border:2px solid #6045a0;
+ border-radius:15px;
+ position:relative;
+ overflow:hidden;
+}
+#target{
+ width:55px;
+ height:55px;
+ border-radius:50%;
+ background:#b18aff;
+ box-shadow:0 0 25px #a66bff;
+ position:absolute;
+ display:none;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+footer{padding:25px;color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎮 KEERAN EK GAMES</h1>
+<p>PLAY FREE • HAVE FUN</p>
+</header>
+
+<div class="container">
+<h2>Welcome to Our Arcade!</h2>
+<p>Enjoy free online mini games.</p>
+
+<div class="card">
+<h2>⚡ NEON TAP RUSH</h2>
+<p>Tap the glowing circle as many times as possible in 30 seconds!</p>
+
+<div class="stats">
+<div>Score<br><b id="score">0</b></div>
+<div>Time<br><b id="time">30</b></div>
+<div>Best<br><b id="best">0</b></div>
+</div>
+
+<div id="arena">
+<div id="target"></div>
+</div>
+
+<br>
+<button id="start">START GAME</button>
+<p id="message">Ready to play?</p>
+</div>
+
+<div class="card">
+<h3>🚀 More Games Coming Soon!</h3>
+<p>New mini games will be added here.</p>
+</div>
+</div>
+
+<footer>
+© 2026 KEERAN EK GAMES. All rights reserved.
+</footer>
+
+<script>
+let score=0;
+let time=30;
+let playing=false;
+let timer=null;
+
+const target=document.getElementById("target");
+const arena=document.getElementById("arena");
+const scoreBox=document.getElementById("score");
+const timeBox=document.getElementById("time");
+const bestBox=document.getElementById("best");
+const message=document.getElementById("message");
+const start=document.getElementById("start");
+
+let best=Number(localStorage.getItem("keeranBest")||0);
+bestBox.textContent=best;
+
+function moveTarget(){
+ const maxX=arena.clientWidth-55;
+ const maxY=arena.clientHeight-55;
+ target.style.left=Math.random()*maxX+"px";
+ target.style.top=Math.random()*maxY+"px";
+}
+
+function endGame(){
+ playing=false;
+ clearInterval(timer);
+ target.style.display="none";
+ start.textContent="PLAY AGAIN";
+ message.textContent="Game Over! Your score: "+score;
+}
+
+start.addEventListener("click",()=>{
+ if(playing)return;
+ score=0;
+ time=30;
+ playing=true;
+ scoreBox.textContent=score;
+ timeBox.textContent=time;
+ message.textContent="Tap the glowing circle!";
+ start.textContent="PLAYING...";
+ target.style.display="block";
+ moveTarget();
+
+ timer=setInterval(()=>{
+ time--;
+ timeBox.textContent=time;
+ if(time<=0)endGame();
+ },1000);
+});
+
+target.addEventListener("pointerdown",()=>{
+ if(!playing)return;
+ score++;
+ scoreBox.textContent=score;
+ if(score>best){
+ best=score;
+ bestBox.textContent=best;
+ localStorage.setItem("keeranBest",best);
+ }
+ moveTarget();
+});
+</script>
+</body>
+</html>
