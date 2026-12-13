@@ -47,7 +47,7 @@ else{const wheelMat=mat('#20252a');for(const z0 of [-.65,.65]){const wh=new THRE
 g.position.set(x,0,z);scene.add(g);return g}
 function makePerson(){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CylinderGeometry(.25,.32,.78,12),mat('#f2f0e8'));torso.position.y=1;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,14,12),mat('#d9a77e'));head.position.y=1.55;g.add(head);scene.add(g);return g}
 function townBuild(){scene=new THREE.Scene();scene.background=new THREE.Color('#91cbe3');scene.fog=new THREE.Fog('#91cbe3',45,180);
-scene.add(new THREE.HemisphereLight('#e8f5ff','#637d51',2));const sun=new THREE.DirectionalLight('#fff1d0',2.1);sun.position.set(-30,60,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+scene.add(new THREE.HemisphereLight('#e8f5ff','#637d51',0.75));const sun=new THREE.DirectionalLight('#fff1d0',0.9);sun.position.set(-30,60,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat('#6fa96b'));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 box(18,.12,500,'#50565b',0,.07,0);box(500,.12,18,'#50565b',0,.075,0);
 for(let z=-230;z<230;z+=10){box(.18,.03,3,'#f3d46c',0,.15,z);box(3,.03,.18,'#f3d46c',z,.15,0)}
@@ -59,7 +59,9 @@ if(i%5===0){box(w*.55,1.4,.25,'#f0c64e',x,3.3,z+d/2+.15);let label=box(w*.65,.05
 for(let i=0;i<90;i++){let x=(Math.sin(i*91.7)*.5+.5)*420-210,z=(Math.cos(i*53.2)*.5+.5)*420-210;if(Math.abs(x)<25||Math.abs(z)<25)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,1.8,7),mat('#705035'));trunk.position.set(x,.9,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,9,8),mat(i%3?'#267744':'#347f45'));crown.position.set(x,2.5,z);crown.scale.set(1,1.1,1);crown.castShadow=true;scene.add(crown)}
 player=makePerson();player.position.set(0,0,5);car=makeVehicle('car',5,11,'#d83232');bike=makeVehicle('bike',-5,11,'#e8b72c');active=player;
 pickups=[];for(let i=0;i<18;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.55),mat('#ffd43b'));s.position.set((Math.sin(i*9.2)*.5+.5)*70-35,1.2,(Math.cos(i*5.7)*.5+.5)*110-55);scene.add(s);pickups.push(s)}
-camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);camera.position.set(0,7,13);renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;clock=new THREE.Clock();
+camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);camera.position.set(0,7,13);renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.85;
+renderer.outputEncoding=THREE.sRGBEncoding;clock=new THREE.Clock();
 }
 function setMode(m){mode=m;active=m==='car'?car:m==='bike'?bike:player;document.getElementById('mode').textContent=m==='walk'?'Walking':m==='car'?'Driving':'Bike';}
 function enter(type){if(!started)return;let target=type==='car'?car:bike;if(mode===type){setMode('walk');player.position.copy(target.position);player.position.x+=2;toast('You got out.');return}if(mode!=='walk'){toast('Get out of your vehicle first.');return}if(player.position.distanceTo(target.position)<9){setMode(type);toast(type==='car'?'Driving car!':'Riding bike!')}else toast('Walk closer to the vehicle.')}
