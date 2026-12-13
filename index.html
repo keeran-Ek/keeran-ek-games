@@ -36,15 +36,15 @@ h1{font-size:29px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-
 <script>
 (()=>{
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,active=false,paused=false,gameOver=false;
-let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=4,items=[],spawn=0,gateAt=650,questionNo=0;
+let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=2.8,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0;
 const held={left:false,right:false};
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const laneX=i=>W*(.29+i*.21);
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function toast(t){const e=document.getElementById('message');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',1000)}
-function reset(){lane=1;y=0;vy=0;jumping=false;coins=0;distance=0;solved=0;speed=4;items=[];spawn=0;gateAt=650;gameOver=false;paused=false;updateHud()}
+function reset(){lane=1;y=0;vy=0;jumping=false;coins=0;distance=0;solved=0;speed=2.8;items=[];spawn=0;gateAt=1050;gameOver=false;startedAt=0;paused=false;updateHud()}
 function updateHud(){document.getElementById('coins').textContent=coins;document.getElementById('dist').textContent=Math.floor(distance);document.getElementById('solved').textContent=solved}
-function addItem(type,l){items.push({type,lane:l,z:H*.20,done:false})}
+function addItem(type,l){items.push({type,lane:l,z:-H*.18,done:false})}
 function drawBackground(){
 let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#79c9e8');sky.addColorStop(.55,'#c7e8cf');sky.addColorStop(1,'#4f9c69');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 ctx.fillStyle='#ffe18b';ctx.beginPath();ctx.arc(W*.82,H*.14,34,0,Math.PI*2);ctx.fill();
@@ -62,17 +62,20 @@ else if(it.type==='gate'){rounded(xx-31*scale,yy-29*scale,62*scale,58*scale,9*sc
 }}
 function drawPlayer(){let x=laneX(lane),base=H*.78-y;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,base+14,20,7,0,0,7);ctx.fill();ctx.fillStyle='#14394c';ctx.beginPath();ctx.arc(x,base-22,17,0,7);ctx.fill();ctx.fillStyle='#f0bc8e';ctx.beginPath();ctx.arc(x,base-48,12,0,7);ctx.fill();ctx.fillStyle='#ffca43';ctx.fillRect(x-12,base-32,24,22);ctx.fillStyle='#19394b';ctx.fillRect(x-10,base-10,8,19);ctx.fillRect(x+3,base-10,8,19)}
 function draw(){drawBackground();drawItems();drawPlayer();if(active&&!paused&&!gameOver){distance+=speed*.13;document.getElementById('dist').textContent=Math.floor(distance)}requestAnimationFrame(draw)}
-function spawnItems(){spawn++;if(spawn%42===0){let l=Math.floor(Math.random()*3);addItem('star',l)}if(spawn%80===0){let l=Math.floor(Math.random()*3);addItem('rock',l)}if(distance>gateAt){addItem('gate',1);gateAt+=700}}
+function spawnItems(){spawn++;
+if(spawn%54===0){let l=Math.floor(Math.random()*3);addItem('star',l)}
+if(spawn%150===0){let l=Math.floor(Math.random()*3);addItem('rock',l)}
+if(distance>gateAt){addItem('gate',1);gateAt+=1050}}
 function step(){if(!active||paused||gameOver){requestAnimationFrame(step);return}
 if(held.left)lane=Math.max(0,lane-0.12);if(held.right)lane=Math.min(2,lane+0.12);lane=Math.round(lane*10)/10;
 if(jumping){y+=vy;vy-=.9;if(y<=0){y=0;jumping=false}}
-spawnItems();for(const it of items){it.z+=speed;if(it.z>H*.67&&!it.done&&it.type!=='gate'){if(Math.abs(lane-it.lane)<.42){it.done=true;if(it.type==='star'){coins++;updateHud();toast('+1 STAR')}else if(!jumping){endGame('You bumped into an obstacle!')}}else if(it.z>H*.76)it.done=true}
-if(it.type==='gate'&&it.z>H*.63&&!it.done){it.done=true;openPuzzle()}}
-items=items.filter(i=>!i.done&&i.z<H*.85);speed=Math.min(7,4+distance/1800);requestAnimationFrame(step)}
-function jump(){if(active&&!paused&&!jumping){jumping=true;vy=12}}
+spawnItems();for(const it of items){it.z+=speed;if(it.z>H*.73&&!it.done&&it.type!=='gate'&&performance.now()-startedAt>4500){if(Math.abs(lane-it.lane)<.42){it.done=true;if(it.type==='star'){coins++;updateHud();toast('+1 STAR')}else if(!jumping){endGame('You bumped into an obstacle!')}}else if(it.z>H*.76)it.done=true}
+if(it.type==='gate'&&it.z>H*.73&&!it.done){it.done=true;openPuzzle()}}
+items=items.filter(i=>!i.done&&i.z<H*.85);speed=Math.min(4.2,2.8+distance/5000);requestAnimationFrame(step)}
+function jump(){if(active&&!paused&&!jumping){jumping=true;vy=15}}
 function openPuzzle(){paused=true;questionNo++;let a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2,correct=a+b;document.getElementById('question').textContent=`Quick challenge: ${a} + ${b} = ?`;let opts=[correct,correct+1,Math.max(1,correct-2),correct+3].sort(()=>Math.random()-.5);let box=document.getElementById('answers');box.innerHTML='';opts.forEach(n=>{let btn=document.createElement('button');btn.className='answer';btn.textContent=n;btn.onclick=()=>{document.getElementById('puzzle').style.display='none';paused=false;if(n===correct){solved++;coins+=3;updateHud();toast('Correct! +3 stars')}else toast('Not quite! Keep going!')};box.appendChild(btn)});document.getElementById('puzzle').style.display='flex'}
 function endGame(msg){gameOver=true;active=false;document.getElementById('overlay').style.display='flex';document.querySelector('#overlay h1').innerHTML='TRAIL<br>FINISHED';document.querySelector('#overlay p').innerHTML=msg+`<br>⭐ Stars: ${coins} &nbsp; 🧠 Puzzles: ${solved}<br>Try again and beat your score!`;document.getElementById('start').textContent='PLAY AGAIN'}
-function start(){reset();active=true;document.getElementById('overlay').style.display='none';document.querySelector('#overlay h1').innerHTML='ISLAND<br>QUEST';document.getElementById('start').textContent='START ADVENTURE';requestAnimationFrame(step)}
+function start(){reset();startedAt=performance.now();active=true;document.getElementById('overlay').style.display='none';document.querySelector('#overlay h1').innerHTML='ISLAND<br>QUEST';document.getElementById('start').textContent='START ADVENTURE';requestAnimationFrame(step)}
 document.getElementById('start').onclick=start;
 function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))}
 bind('left','left');bind('right','right');document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
