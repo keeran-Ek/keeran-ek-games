@@ -1,118 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>OUR ISLAND LIFE V4</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>OUR ISLAND LIFE V5</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:#fff}
-#game{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.panel{background:#071522cc;border:1px solid #ffffff33;border-radius:12px;padding:9px 12px;font-size:13px;backdrop-filter:blur(5px)}
-#place{font-weight:bold;color:#ffe082}#help{position:fixed;left:10px;bottom:12px;max-width:52%;font-size:11px;line-height:1.45}
-#controls{position:fixed;right:12px;bottom:15px;display:grid;grid-template-columns:repeat(3,55px);grid-template-rows:repeat(2,55px);gap:6px}
-.ctrl{border:1px solid #ffffff55;border-radius:14px;background:#071522bb;color:white;font-size:22px;touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18242b;font-family:Arial,sans-serif;color:#fff}
+#game{width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;gap:7px;pointer-events:none}
+.panel{background:#071522df;border:1px solid #ffffff35;border-radius:13px;padding:9px 11px;font-size:13px;backdrop-filter:blur(5px);box-shadow:0 4px 14px #0003}
+#place{color:#ffdc80;font-weight:bold}
+#help{position:fixed;left:9px;bottom:10px;max-width:51%;font-size:11px;line-height:1.4}
+#controls{position:fixed;right:10px;bottom:12px;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:5px}
+.ctrl{border:1px solid #ffffff55;border-radius:14px;background:#071522d9;color:#fff;font-size:22px;touch-action:none}
 #up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
-#actions{position:fixed;right:12px;bottom:145px;display:flex;flex-direction:column;gap:7px}
-.action{background:#ffca28;color:#17202a;border:0;border-radius:12px;padding:11px 13px;font-weight:bold}
-#menu{position:fixed;inset:0;background:linear-gradient(#071522dd,#071522ee);display:flex;align-items:center;justify-content:center;padding:20px}
-#menuCard{width:min(440px,100%);background:#122536;border:1px solid #ffffff30;border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 60px #0009}
+#actions{position:fixed;right:10px;bottom:143px;display:flex;flex-direction:column;gap:6px}
+.action{background:#ffca28;color:#17202a;border:0;border-radius:12px;padding:11px 12px;font-weight:bold}
+#menu{position:fixed;inset:0;background:linear-gradient(#071522dc,#071522f2);display:flex;align-items:center;justify-content:center;padding:18px}
+#menuCard{width:min(440px,100%);background:#122536;border:1px solid #ffffff35;border-radius:20px;padding:21px;text-align:center;box-shadow:0 20px 60px #0009}
 h1{font-size:27px;margin:0 0 5px;color:#ffda72}p{color:#d5e1e8;font-size:13px;line-height:1.5}
 select,#start{width:100%;padding:13px;border-radius:11px;border:0;margin-top:10px;font-size:16px}
 #start{background:#ffca28;color:#17202a;font-weight:bold}
 .small{font-size:11px;color:#9fb2c0}
-#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#071522dd;padding:9px 15px;border-radius:10px;display:none}
-@media(min-width:700px){#controls{transform:scale(1.15);transform-origin:bottom right}#help{font-size:13px}}
-</style>
-</head>
+#toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#071522ee;padding:10px 15px;border-radius:10px;display:none;white-space:nowrap}
+</style></head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
  <div class="panel">📍 <span id="place">Mannar</span><br>⭐ Stars: <span id="stars">0</span></div>
- <div class="panel">🚙 <span id="mode">Walking</span><br>🏁 Mission: <span id="mission">Explore</span></div>
+ <div class="panel">🚘 <span id="mode">Walking</span><br>🏁 <span id="mission">Collect 5 stars</span></div>
 </div>
-<div id="help" class="panel">Touch controls: arrows move/turn. Use GET IN / GET OUT near your vehicle. Collect glowing stars.</div>
-<div id="actions"><button class="action" id="vehicleBtn">GET IN</button><button class="action" id="missionBtn">MISSION</button></div>
-<div id="controls">
- <button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button>
-</div>
+<div id="help" class="panel">Touch arrows to walk or drive. Get close to a vehicle and tap GET IN. Collect ⭐ stars.</div>
+<div id="actions"><button class="action" id="vehicleBtn">GET IN CAR</button><button class="action" id="bikeBtn">GET IN BIKE</button><button class="action" id="missionBtn">MISSION</button></div>
+<div id="controls"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
 <div id="toast"></div>
 <div id="menu"><div id="menuCard">
- <h1>OUR ISLAND LIFE</h1><div class="small">V4 • SRI LANKA OPEN-WORLD PROTOTYPE</div>
- <p>Explore a small Sri Lankan town, walk around, drive your car and collect stars. Choose your starting town.</p>
- <select id="town"><option>Mannar</option><option>Vavuniya</option><option>Madhu</option><option>Jaffna</option><option>Trincomalee</option><option>Mullaitivu</option><option>Kilinochchi</option></select>
- <button id="start">START GAME</button>
- <p class="small">This is an early playable prototype. More missions, vehicles and detailed locations can be added in later updates.</p>
+<h1>OUR ISLAND LIFE</h1><div class="small">V5 • SRI LANKA TOWN EXPLORER</div>
+<p>Walk around a Sri Lankan town, drive a car, ride a bike and collect stars. Choose your starting town.</p>
+<select id="town"><option>Mannar</option><option>Vavuniya</option><option>Madhu</option><option>Jaffna</option><option>Trincomalee</option><option>Mullaitivu</option><option>Kilinochchi</option></select>
+<button id="start">START GAME</button>
+<p class="small">V5 is a 2D top-down prototype with vehicle switching. Future updates can add richer maps and 3D features.</p>
 </div></div>
 <script>
 (()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-let W=0,H=0,dpr=1, town='Mannar', playing=false, stars=0, driving=false, mission=0, tick=0;
-let player={x:0,y:0,a:0}, car={x:0,y:0,a:0}, keys={up:false,down:false,left:false,right:false};
-let pickups=[], buildings=[], trees=[], roadLines=[];
-const towns=['Mannar','Vavuniya','Madhu','Jaffna','Trincomalee','Mullaitivu','Kilinochchi'];
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener('resize',resize);resize();
-function rand(seed){let x=Math.sin(seed*127.1+31.7)*43758.5453;return x-Math.floor(x)}
-function setup(){
- player={x:0,y:0,a:0};car={x:35,y:25,a:0};stars=0;driving=false;mission=0;
- buildings=[];trees=[];pickups=[];
- for(let i=0;i<34;i++){let x=(rand(i+2)-.5)*1250,y=(rand(i+89)-.5)*1250;
-  if(Math.abs(x)<115||Math.abs(y)<115)continue;
-  buildings.push({x,y,w:55+rand(i+4)*55,h:45+rand(i+5)*55,c:['#c9a77c','#d8d0b7','#a9b8a1','#d5a66c'][i%4]});
- }
- for(let i=0;i<85;i++){let x=(rand(i+201)-.5)*1450,y=(rand(i+401)-.5)*1450;if(Math.abs(x)<100||Math.abs(y)<100)continue;trees.push({x,y,r:10+rand(i+9)*8})}
- for(let i=0;i<22;i++)pickups.push({x:(rand(i+601)-.5)*1000,y:(rand(i+801)-.5)*1000,got:false});
- document.getElementById('stars').textContent='0';document.getElementById('place').textContent=town;
- document.getElementById('mode').textContent='Walking';document.getElementById('vehicleBtn').textContent='GET IN';
-}
-function worldToScreen(x,y){let dx=x-(driving?car.x:player.x),dy=y-(driving?car.y:player.y),a=-(driving?car.a:player.a);let rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);return [W/2+rx,H/2+ry]}
-function rectWorld(x,y,w,h,color){let [sx,sy]=worldToScreen(x,y);ctx.fillStyle='#0005';ctx.fillRect(sx-w/2+4,sy-h/2+5,w,h);ctx.fillStyle=color;ctx.fillRect(sx-w/2,sy-h/2,w,h);ctx.fillStyle='#ffffff25';ctx.fillRect(sx-w/2+5,sy-h/2+5,w-10,6);ctx.fillStyle='#283b4a';for(let xx=-w/2+12;xx<w/2-8;xx+=22)ctx.fillRect(sx+xx,sy-h/2+17,9,10)}
-function draw(){
- ctx.fillStyle='#78ad70';ctx.fillRect(0,0,W,H);
- // local ground texture
- for(let i=0;i<90;i++){let x=(i*97+tick*.2)%W,y=(i*53)%H;ctx.fillStyle='#ffffff12';ctx.fillRect(x,y,2,2)}
- // road cross and lane markings
- let p1=worldToScreen(-1800,-65),p2=worldToScreen(1800,-65),p3=worldToScreen(-1800,65),p4=worldToScreen(1800,65);
- ctx.fillStyle='#55595b';ctx.beginPath();ctx.moveTo(...p1);ctx.lineTo(...p2);ctx.lineTo(...p4);ctx.lineTo(...p3);ctx.closePath();ctx.fill();
- let q1=worldToScreen(-65,-1800),q2=worldToScreen(65,-1800),q3=worldToScreen(65,1800),q4=worldToScreen(-65,1800);
- ctx.fillStyle='#55595b';ctx.beginPath();ctx.moveTo(...q1);ctx.lineTo(...q2);ctx.lineTo(...q3);ctx.lineTo(...q4);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#f5d76e';ctx.lineWidth=3;ctx.setLineDash([22,20]);ctx.beginPath();let c1=worldToScreen(-1800,0),c2=worldToScreen(1800,0);ctx.moveTo(...c1);ctx.lineTo(...c2);let c3=worldToScreen(0,-1800),c4=worldToScreen(0,1800);ctx.moveTo(...c3);ctx.lineTo(...c4);ctx.stroke();ctx.setLineDash([]);
- // buildings and trees
- for(let b of buildings){let [x,y]=worldToScreen(b.x,b.y);if(x<-120||x>W+120||y<-120||y>H+120)continue;rectWorld(b.x,b.y,b.w,b.h,b.c)}
- for(let t of trees){let [x,y]=worldToScreen(t.x,t.y);if(x<-40||x>W+40||y<-40||y>H+40)continue;ctx.fillStyle='#60472d';ctx.fillRect(x-3,y,6,13);ctx.fillStyle='#236b3c';ctx.beginPath();ctx.arc(x,y-4,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff18';ctx.beginPath();ctx.arc(x-4,y-8,t.r*.45,0,Math.PI*2);ctx.fill()}
- // town marker
- let [tx,ty]=worldToScreen(0,-145);ctx.fillStyle='#132638dd';ctx.fillRect(tx-75,ty-17,150,30);ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(town+' Town',tx,ty+3);
- // stars
- for(let s of pickups){if(s.got)continue;let [x,y]=worldToScreen(s.x,s.y);if(x<-25||x>W+25||y<-25||y>H+25)continue;ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText('⭐',x,y)}
- // player / car
- if(driving){let [x,y]=worldToScreen(car.x,car.y);ctx.save();ctx.translate(x,y);ctx.rotate(car.a-(player.a));ctx.fillStyle='#0006';ctx.fillRect(-19,-10,42,25);ctx.fillStyle='#d83435';ctx.fillRect(-21,-13,42,25);ctx.fillStyle='#bfe6f2';ctx.fillRect(-10,-10,19,18);ctx.fillStyle='#222';ctx.fillRect(-16,-16,9,5);ctx.fillRect(9,-16,9,5);ctx.fillRect(-16,12,9,5);ctx.fillRect(9,12,9,5);ctx.restore()}
- else {let [x,y]=worldToScreen(player.x,player.y);ctx.fillStyle='#182b3c';ctx.beginPath();ctx.arc(x,y+3,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0c59b';ctx.beginPath();ctx.arc(x,y-8,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4f1e8';ctx.fillRect(x-5,y-3,10,13)}
- requestAnimationFrame(draw);
-}
-function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',1700)}
-function update(){
- if(!playing)return;tick++;
- let obj=driving?car:player, speed=driving?3.4:2.2;
- if(keys.left)obj.a-=driving?.055:.075;if(keys.right)obj.a+=driving?.055:.075;
- if(keys.up){obj.x+=Math.sin(obj.a)*speed;obj.y-=Math.cos(obj.a)*speed}
- if(keys.down){obj.x-=Math.sin(obj.a)*speed*.65;obj.y+=Math.cos(obj.a)*speed*.65}
- if(!driving)player.a=obj.a;
- for(let s of pickups){if(!s.got&&Math.hypot(obj.x-s.x,obj.y-s.y)<25){s.got=true;stars++;document.getElementById('stars').textContent=stars;toast('Star collected! +1 ⭐')}}
- if(tick%5===0){document.getElementById('mission').textContent=mission===0?'Collect 5 stars':mission===1?'Explore the town':'Town explorer';}
- requestAnimationFrame(update);
-}
-function setKey(k,v){keys[k]=v}
-[['up','up'],['down','down'],['left','left'],['right','right']].forEach(([id,k])=>{
- let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true);b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)));
-});
-addEventListener('keydown',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])setKey(m[e.key],true)});
-addEventListener('keyup',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])setKey(m[e.key],false)});
-document.getElementById('start').onclick=()=>{town=document.getElementById('town').value;setup();playing=true;document.getElementById('menu').style.display='none';toast('Welcome to '+town+'! Explore the town.');requestAnimationFrame(update)};
-document.getElementById('vehicleBtn').onclick=()=>{if(!playing)return;if(!driving&&Math.hypot(player.x-car.x,player.y-car.y)<85){driving=true;car.a=player.a;document.getElementById('mode').textContent='Driving';document.getElementById('vehicleBtn').textContent='GET OUT';toast('You are driving!')}else if(driving){driving=false;player.x=car.x+35;player.y=car.y;player.a=car.a;document.getElementById('mode').textContent='Walking';document.getElementById('vehicleBtn').textContent='GET IN';toast('You got out of the car.')}else toast('Move close to the red car first!')};
-document.getElementById('missionBtn').onclick=()=>{if(stars>=5){mission=2;toast('Mission complete! Town Explorer ⭐')}else{mission=1;toast('Mission: collect 5 glowing stars!')}document.getElementById('mission').textContent=mission===2?'Completed':'Collect 5 stars'};
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,dpr,town='Mannar',playing=false,stars=0,mode='walk',tick=0,missionDone=false;
+let player={x:0,y:0,a:0},car={x:38,y:18,a:0},bike={x:-42,y:22,a:0},keys={up:false,down:false,left:false,right:false},buildings=[],trees=[],pickups=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function rand(n){let v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)}
+function setup(){player={x:0,y:0,a:0};car={x:38,y:18,a:0};bike={x:-42,y:22,a:0};stars=0;mode='walk';missionDone=false;buildings=[];trees=[];pickups=[];
+for(let i=0;i<44;i++){let x=(rand(i+2)-.5)*1500,y=(rand(i+89)-.5)*1500;if(Math.abs(x)<130||Math.abs(y)<130)continue;buildings.push({x,y,w:54+rand(i+4)*65,h:44+rand(i+5)*60,c:['#c9a77c','#ded2b7','#a9b8a1','#d5a66c','#c7b0a0'][i%5]})}
+for(let i=0;i<110;i++){let x=(rand(i+201)-.5)*1650,y=(rand(i+401)-.5)*1650;if(Math.abs(x)<110||Math.abs(y)<110)continue;trees.push({x,y,r:10+rand(i+9)*9})}
+for(let i=0;i<30;i++)pickups.push({x:(rand(i+601)-.5)*1200,y:(rand(i+801)-.5)*1200,got:false});
+document.getElementById('stars').textContent='0';document.getElementById('place').textContent=town;document.getElementById('mode').textContent='Walking';document.getElementById('mission').textContent='Collect 5 stars';updateButtons()}
+function active(){return mode==='car'?car:mode==='bike'?bike:player}
+function screen(x,y){let o=active(),dx=x-o.x,dy=y-o.y,a=-o.a,rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);return[W/2+rx,H/2+ry]}
+function building(b){let [x,y]=screen(b.x,b.y);if(x<-130||x>W+130||y<-130||y>H+130)return;ctx.fillStyle='#0004';ctx.fillRect(x-b.w/2+5,y-b.h/2+7,b.w,b.h);ctx.fillStyle=b.c;ctx.fillRect(x-b.w/2,y-b.h/2,b.w,b.h);ctx.fillStyle='#fff3';ctx.fillRect(x-b.w/2+5,y-b.h/2+5,b.w-10,7);ctx.fillStyle='#304553';for(let xx=-b.w/2+12;xx<b.w/2-8;xx+=22)ctx.fillRect(x+xx,y-b.h/2+19,9,11);ctx.fillStyle='#9b7650';ctx.fillRect(x-7,y+b.h/2-18,14,18)}
+function vehicle(o,type){let [x,y]=screen(o.x,o.y);ctx.save();ctx.translate(x,y);ctx.rotate(o.a);if(type==='car'){ctx.fillStyle='#0006';ctx.fillRect(-20,-10,44,27);ctx.fillStyle='#d73535';ctx.fillRect(-22,-14,44,28);ctx.fillStyle='#bde8f2';ctx.fillRect(-11,-11,22,21);ctx.fillStyle='#222';ctx.fillRect(-17,-17,10,5);ctx.fillRect(8,-17,10,5);ctx.fillRect(-17,12,10,5);ctx.fillRect(8,12,10,5)}else{ctx.fillStyle='#222';ctx.beginPath();ctx.arc(0,-12,6,0,7);ctx.arc(0,12,6,0,7);ctx.fill();ctx.strokeStyle='#f5c542';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(7,0);ctx.lineTo(0,12);ctx.stroke();ctx.fillStyle='#1b2630';ctx.fillRect(-7,-5,15,10);ctx.fillStyle='#f2d2a2';ctx.beginPath();ctx.arc(0,-1,4,0,7);ctx.fill()}ctx.restore()}
+function draw(){ctx.fillStyle='#78ad70';ctx.fillRect(0,0,W,H);
+for(let i=0;i<100;i++){let x=(i*97+tick*.18)%W,y=(i*53)%H;ctx.fillStyle='#ffffff10';ctx.fillRect(x,y,2,2)}
+// crossed asphalt roads
+let corners=[[-1800,-65],[1800,-65],[1800,65],[-1800,65]].map(p=>screen(...p));ctx.fillStyle='#55595b';ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();
+corners=[[-65,-1800],[65,-1800],[65,1800],[-65,1800]].map(p=>screen(...p));ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();
+ctx.strokeStyle='#f4d56c';ctx.lineWidth=3;ctx.setLineDash([22,20]);let a=screen(-1800,0),b=screen(1800,0),c=screen(0,-1800),d=screen(0,1800);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.moveTo(...c);ctx.lineTo(...d);ctx.stroke();ctx.setLineDash([]);
+buildings.forEach(building);
+for(let t of trees){let [x,y]=screen(t.x,t.y);if(x<-40||x>W+40||y<-40||y>H+40)continue;ctx.fillStyle='#60472d';ctx.fillRect(x-3,y,6,13);ctx.fillStyle='#246b3d';ctx.beginPath();ctx.arc(x,y-4,t.r,0,7);ctx.fill();ctx.fillStyle='#ffffff20';ctx.beginPath();ctx.arc(x-4,y-8,t.r*.42,0,7);ctx.fill()}
+let [tx,ty]=screen(0,-145);ctx.fillStyle='#132638df';ctx.fillRect(tx-78,ty-17,156,30);ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(town+' Town',tx,ty+3);
+for(let s of pickups)if(!s.got){let [x,y]=screen(s.x,s.y);if(x>-25&&x<W+25&&y>-25&&y<H+25){ctx.font='24px Arial';ctx.fillText('⭐',x,y)}}
+if(mode!=='car')vehicle(car,'car');if(mode!=='bike')vehicle(bike,'bike');
+if(mode==='walk'){let [x,y]=screen(player.x,player.y);ctx.fillStyle='#172b3b';ctx.beginPath();ctx.arc(x,y+3,9,0,7);ctx.fill();ctx.fillStyle='#f0c59b';ctx.beginPath();ctx.arc(x,y-8,6,0,7);ctx.fill();ctx.fillStyle='#f4f1e8';ctx.fillRect(x-5,y-3,10,13)}
+requestAnimationFrame(draw)}
+function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1700)}
+function updateButtons(){document.getElementById('vehicleBtn').textContent=mode==='car'?'GET OUT CAR':'GET IN CAR';document.getElementById('bikeBtn').textContent=mode==='bike'?'GET OUT BIKE':'GET IN BIKE';document.getElementById('mode').textContent=mode==='walk'?'Walking':mode==='car'?'Driving car':'Riding bike'}
+function vehicleToggle(type){if(!playing)return;if(mode===type){mode='walk';player.x=active().x+28;player.y=active().y;player.a=active().a;toast('You got out.');}
+else if(mode!=='walk'){toast('Get out of your current vehicle first.');return}
+else{let v=type==='car'?car:bike;if(Math.hypot(player.x-v.x,player.y-v.y)<95){mode=type;toast(type==='car'?'Driving the car!':'Riding the bike!')}else{toast('Walk closer to the '+type+' first!');return}}
+updateButtons()}
+function loop(){if(!playing)return;tick++;let o=active(),speed=mode==='car'?3.7:mode==='bike'?4.2:2.25;if(keys.left)o.a-=mode==='walk'?.075:.06;if(keys.right)o.a+=mode==='walk'?.075:.06;if(keys.up){o.x+=Math.sin(o.a)*speed;o.y-=Math.cos(o.a)*speed}if(keys.down){o.x-=Math.sin(o.a)*speed*.65;o.y+=Math.cos(o.a)*speed*.65}
+for(let s of pickups)if(!s.got&&Math.hypot(o.x-s.x,o.y-s.y)<25){s.got=true;stars++;document.getElementById('stars').textContent=stars;if(stars===5){document.getElementById('mission').textContent='Mission complete!';missionDone=true;toast('Mission complete! ⭐')}else toast('Star collected! +1')}
+requestAnimationFrame(loop)}
+[['up','up'],['down','down'],['left','left'],['right','right']].forEach(([id,k])=>{let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=true});addEventListener('keyup',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false});
+document.getElementById('start').onclick=()=>{town=document.getElementById('town').value;setup();playing=true;document.getElementById('menu').style.display='none';toast('Welcome to '+town+'!');requestAnimationFrame(loop)};
+document.getElementById('vehicleBtn').onclick=()=>vehicleToggle('car');document.getElementById('bikeBtn').onclick=()=>vehicleToggle('bike');document.getElementById('missionBtn').onclick=()=>{if(stars>=5){missionDone=true;document.getElementById('mission').textContent='Mission complete!';toast('Town explorer mission complete!')}else{document.getElementById('mission').textContent='Collect '+(5-stars)+' more stars';toast('Collect 5 stars to finish the mission!')}};
 setup();requestAnimationFrame(draw);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
