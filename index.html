@@ -28,15 +28,24 @@ h1{font-size:29px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-
 <body>
 <canvas id="c"></canvas>
 <div id="top"><div class="pill">🌴 ISLAND QUEST<br>⭐ <span id="coins">0</span></div><div class="pill">🏁 Distance: <span id="dist">0</span> m<br>🧠 Puzzles: <span id="solved">0</span></div></div>
-<div id="tip">Run, dodge obstacles and collect stars. At puzzle gates, solve a quick brain challenge!</div>
+<div id="tip">Choose a character and world: Island, Beach, Forest or City. Run, dodge, collect stars and solve brain gates!</div>
 <div id="buttons"><button class="control" id="left">◀</button><button class="control" id="jump">JUMP ▲</button><button class="control" id="right">▶</button></div>
-<div id="overlay"><div class="card"><h1>ISLAND<br>QUEST</h1><p><b>RUN • DODGE • THINK</b><br>Explore a colourful island trail, collect stars and solve little puzzles at checkpoints.</p><p>Controls: ◀ ▶ to move, JUMP to leap over obstacles.</p><button class="primary" id="start">START ADVENTURE</button><p class="small">A small mobile-friendly game prototype. Your best score is kept only while this page stays open.</p></div></div>
+<div id="overlay"><div class="card"><h1>ISLAND<br>QUEST</h1><p><b>RUN • DODGE • THINK</b><br>Explore a colourful island trail, collect stars and solve little puzzles at checkpoints.</p><p>Controls: ◀ ▶ to move, JUMP to leap over obstacles.</p>
+<label class="small" for="hero">Choose your character</label>
+<select id="hero" style="width:100%;padding:11px;border-radius:10px;margin:6px 0;background:#eaf6f8;color:#163747;font-weight:bold">
+<option value="gold">⭐ Island Hero</option><option value="blue">🌊 Ocean Runner</option><option value="pink">🌺 Flower Runner</option><option value="green">🌿 Jungle Explorer</option>
+</select>
+<label class="small" for="level">Choose your level</label>
+<select id="level" style="width:100%;padding:11px;border-radius:10px;margin:6px 0;background:#eaf6f8;color:#163747;font-weight:bold">
+<option value="island">🌴 Island Trail</option><option value="beach">🏖️ Sunny Beach</option><option value="forest">🌳 Green Forest</option><option value="city">🏙️ Colour City</option>
+</select>
+<button class="primary" id="start">START ADVENTURE</button><p class="small">A small mobile-friendly game prototype. Your best score is kept only while this page stays open.</p></div></div>
 <div id="puzzle"><div class="card"><h1>🧠 BRAIN GATE</h1><p id="question">Solve the challenge to open the path.</p><div class="answers" id="answers"></div><p class="small">Choose the correct answer to continue your run.</p></div></div>
 <div id="message"></div>
 <script>
 (()=>{
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,active=false,paused=false,gameOver=false;
-let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=2.8,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0;
+let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=2.8,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island';
 const held={left:false,right:false};
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const laneX=i=>W*(.29+i*.21);
@@ -46,12 +55,19 @@ function reset(){lane=1;y=0;vy=0;jumping=false;coins=0;distance=0;solved=0;speed
 function updateHud(){document.getElementById('coins').textContent=coins;document.getElementById('dist').textContent=Math.floor(distance);document.getElementById('solved').textContent=solved}
 function addItem(type,l){items.push({type,lane:l,z:-H*.18,done:false})}
 function drawBackground(){
-let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#79c9e8');sky.addColorStop(.55,'#c7e8cf');sky.addColorStop(1,'#4f9c69');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+let palettes={
+ island:['#79c9e8','#c7e8cf','#4f9c69','#b78b58','#237b58'],
+ beach:['#53c9e8','#d8f4e9','#55b7a1','#e5c17c','#168d9a'],
+ forest:['#5fa9a0','#b9d9a1','#3f8756','#9b8054','#1c6846'],
+ city:['#83b9e8','#d5e2f2','#8299b3','#777b88','#596b83']
+};
+let pal=palettes[level]||palettes.island;
+let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,pal[0]);sky.addColorStop(.55,pal[1]);sky.addColorStop(1,pal[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 ctx.fillStyle='#ffe18b';ctx.beginPath();ctx.arc(W*.82,H*.14,34,0,Math.PI*2);ctx.fill();
-for(let i=0;i<7;i++){let x=i*W/6+Math.sin(distance*.002+i)*12;ctx.fillStyle=i%2?'#237b58':'#2b8a61';ctx.beginPath();ctx.moveTo(x-45,H*.45);ctx.lineTo(x,H*.22+(i%3)*25);ctx.lineTo(x+55,H*.45);ctx.fill();ctx.fillRect(x-4,H*.37,8,H*.15)}
+for(let i=0;i<7;i++){let x=i*W/6+Math.sin(distance*.002+i)*12;ctx.fillStyle=i%2?pal[4]:pal[4];ctx.beginPath();ctx.moveTo(x-45,H*.45);ctx.lineTo(x,H*.22+(i%3)*25);ctx.lineTo(x+55,H*.45);ctx.fill();ctx.fillRect(x-4,H*.37,8,H*.15)}
 // trail
-ctx.fillStyle='#b78b58';ctx.beginPath();ctx.moveTo(W*.18,H);ctx.lineTo(W*.36,H*.23);ctx.lineTo(W*.64,H*.23);ctx.lineTo(W*.82,H);ctx.closePath();ctx.fill();
-ctx.strokeStyle='#e8c995';ctx.lineWidth=3;ctx.setLineDash([18,18]);for(let i=1;i<3;i++){let x=W*(.18+i*.213);ctx.beginPath();ctx.moveTo(W/2+(i-1)*W*.11,H);ctx.lineTo(W/2+(i-1)*W*.055,H*.23);ctx.stroke()}ctx.setLineDash([]);
+ctx.fillStyle=pal[3];ctx.beginPath();ctx.moveTo(W*.18,H);ctx.lineTo(W*.36,H*.23);ctx.lineTo(W*.64,H*.23);ctx.lineTo(W*.82,H);ctx.closePath();ctx.fill();
+ctx.strokeStyle=level==='city'?'#f8f8f8':'#e8c995';ctx.lineWidth=3;ctx.setLineDash([18,18]);for(let i=1;i<3;i++){let x=W*(.18+i*.213);ctx.beginPath();ctx.moveTo(W/2+(i-1)*W*.11,H);ctx.lineTo(W/2+(i-1)*W*.055,H*.23);ctx.stroke()}ctx.setLineDash([]);
 for(let i=0;i<9;i++){let x=(i*113+Math.sin(distance*.01+i)*22)%W;let yy=(i*87+distance*1.6)%(H*.8)+H*.15;ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(x,yy,2,0,7);ctx.fill()}
 }
 function itemY(z){return H*.25+(z/(H*.78))*(H*.72)}
@@ -60,7 +76,11 @@ if(it.type==='star'){ctx.font=`${27*scale}px Arial`;ctx.textAlign='center';ctx.f
 else if(it.type==='rock'){rounded(xx-17*scale,yy-20*scale,34*scale,38*scale,9*scale,'#59636c');ctx.fillStyle='#87939a';ctx.beginPath();ctx.arc(xx-5*scale,yy-9*scale,5*scale,0,7);ctx.fill()}
 else if(it.type==='gate'){rounded(xx-31*scale,yy-29*scale,62*scale,58*scale,9*scale,'#e56b43');ctx.fillStyle='white';ctx.font=`bold ${12*scale}px Arial`;ctx.textAlign='center';ctx.fillText('?',xx,yy+5*scale)}
 }}
-function drawPlayer(){let x=laneX(lane),base=H*.78-y;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,base+14,20,7,0,0,7);ctx.fill();ctx.fillStyle='#14394c';ctx.beginPath();ctx.arc(x,base-22,17,0,7);ctx.fill();ctx.fillStyle='#f0bc8e';ctx.beginPath();ctx.arc(x,base-48,12,0,7);ctx.fill();ctx.fillStyle='#ffca43';ctx.fillRect(x-12,base-32,24,22);ctx.fillStyle='#19394b';ctx.fillRect(x-10,base-10,8,19);ctx.fillRect(x+3,base-10,8,19)}
+function drawPlayer(){let x=laneX(lane),base=H*.78-y;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,base+14,20,7,0,0,7);ctx.fill();ctx.fillStyle='#14394c';ctx.beginPath();ctx.arc(x,base-22,17,0,7);ctx.fill();ctx.fillStyle='#f0bc8e';ctx.beginPath();ctx.arc(x,base-48,12,0,7);ctx.fill();const outfits={gold:'#ffca43',blue:'#36b8e8',pink:'#f47fae',green:'#58c879'};
+ctx.fillStyle=outfits[hero]||outfits.gold;ctx.fillRect(x-12,base-32,24,22);
+if(hero==='pink'){ctx.fillStyle='#f47fae';ctx.beginPath();ctx.arc(x,base-64,7,0,7);ctx.fill()}
+if(hero==='green'){ctx.fillStyle='#4b9d4d';ctx.fillRect(x-13,base-61,26,6)}
+ctx.fillStyle='#19394b';ctx.fillRect(x-10,base-10,8,19);ctx.fillRect(x+3,base-10,8,19)}
 function draw(){drawBackground();drawItems();drawPlayer();if(active&&!paused&&!gameOver){distance+=speed*.13;document.getElementById('dist').textContent=Math.floor(distance)}requestAnimationFrame(draw)}
 function spawnItems(){spawn++;
 if(spawn%54===0){let l=Math.floor(Math.random()*3);addItem('star',l)}
@@ -75,7 +95,7 @@ items=items.filter(i=>!i.done&&i.z<H*.85);speed=Math.min(4.2,2.8+distance/5000);
 function jump(){if(active&&!paused&&!jumping){jumping=true;vy=15}}
 function openPuzzle(){paused=true;questionNo++;let a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2,correct=a+b;document.getElementById('question').textContent=`Quick challenge: ${a} + ${b} = ?`;let opts=[correct,correct+1,Math.max(1,correct-2),correct+3].sort(()=>Math.random()-.5);let box=document.getElementById('answers');box.innerHTML='';opts.forEach(n=>{let btn=document.createElement('button');btn.className='answer';btn.textContent=n;btn.onclick=()=>{document.getElementById('puzzle').style.display='none';paused=false;if(n===correct){solved++;coins+=3;updateHud();toast('Correct! +3 stars')}else toast('Not quite! Keep going!')};box.appendChild(btn)});document.getElementById('puzzle').style.display='flex'}
 function endGame(msg){gameOver=true;active=false;document.getElementById('overlay').style.display='flex';document.querySelector('#overlay h1').innerHTML='TRAIL<br>FINISHED';document.querySelector('#overlay p').innerHTML=msg+`<br>⭐ Stars: ${coins} &nbsp; 🧠 Puzzles: ${solved}<br>Try again and beat your score!`;document.getElementById('start').textContent='PLAY AGAIN'}
-function start(){reset();startedAt=performance.now();active=true;document.getElementById('overlay').style.display='none';document.querySelector('#overlay h1').innerHTML='ISLAND<br>QUEST';document.getElementById('start').textContent='START ADVENTURE';requestAnimationFrame(step)}
+function start(){hero=document.getElementById('hero').value;level=document.getElementById('level').value;reset();startedAt=performance.now();active=true;document.getElementById('overlay').style.display='none';document.querySelector('#overlay h1').innerHTML='ISLAND<br>QUEST';document.getElementById('start').textContent='START ADVENTURE';requestAnimationFrame(step)}
 document.getElementById('start').onclick=start;
 function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))}
 bind('left','left');bind('right','right');document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
