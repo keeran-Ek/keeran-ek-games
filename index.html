@@ -3,145 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071b2c">
-<title>ISLAND QUEST 3D — V8</title>
+<meta name="theme-color" content="#08283b">
+<title>OUR ISLAND LIFE 3D — V9</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#77cde0;font-family:Arial,sans-serif;touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83d5e8;font-family:Arial,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:white;font-weight:700;text-shadow:0 2px 5px #0008}
-.pill{background:#09283bdc;border:1px solid #ffffff44;border-radius:16px;padding:10px 13px;line-height:1.5;font-size:15px;box-shadow:0 5px 18px #0002}
-#tip{position:fixed;top:88px;left:12px;right:12px;max-width:560px;margin:auto;text-align:center;background:#09283bdc;color:#fff;border-radius:14px;padding:10px;font-size:13px;pointer-events:none}
-.controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 22px;pointer-events:none}
-#jump{pointer-events:auto;touch-action: manipulation;position:relative;z-index:20}
-.cluster{display:flex;gap:12px;pointer-events:auto}
-.ctrl{width:70px;height:70px;border:1px solid #ffffff55;border-radius:20px;background:#09283beF;color:white;font-size:28px;font-weight:bold;box-shadow:0 5px 15px #0003;touch-action:none}
-#jump{width:104px;height:70px;background:#ffca43;color:#172a36;font-size:18px}
-#overlay{position:fixed;inset:0;background:#031522b8;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:min(440px,100%);background:#12384b;border:1px solid #ffffff44;border-radius:26px;padding:26px;color:#e9f8ff;text-align:center;box-shadow:0 20px 60px #0005}
-h1{margin:0 0 10px;color:#ffdc75;font-size:34px}p{line-height:1.5;color:#d6edf5}
-button.start{width:100%;padding:17px;border:0;border-radius:14px;background:#ffca43;color:#172a36;font-size:20px;font-weight:800;margin-top:10px}
-.small{font-size:12px;color:#a9cbd8}
-@media(min-width:700px){.ctrl{width:82px;height:82px}.controls{padding:0 40px}}
+.hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:#fff;font-weight:700;text-shadow:0 2px 5px #0009}
+.pill{background:#08283be8;border:1px solid #ffffff55;border-radius:15px;padding:9px 12px;line-height:1.45;font-size:14px;box-shadow:0 4px 15px #0002}
+#hint{position:fixed;top:86px;left:10px;right:10px;max-width:620px;margin:auto;text-align:center;background:#08283be8;color:white;border-radius:14px;padding:9px;font-size:13px;pointer-events:none}
+.controls{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 14px;pointer-events:none}
+.cluster{display:flex;gap:8px;pointer-events:auto}.ctrl{pointer-events:auto;touch-action:none;width:62px;height:62px;border:1px solid #ffffff66;border-radius:17px;background:#08283beF;color:white;font-size:25px;font-weight:bold;box-shadow:0 4px 15px #0004}
+#action{width:94px;height:62px;background:#ffca43;color:#172a36;font-size:14px}
+#mode{position:fixed;right:14px;bottom:88px;background:#ffca43;color:#172a36;border:0;border-radius:13px;padding:12px 14px;font-weight:800;z-index:5}
+#places{position:fixed;left:12px;top:150px;max-width:170px;background:#08283be8;color:white;border:1px solid #ffffff55;border-radius:12px;padding:8px;font-size:13px}
+#places select{width:100%;padding:8px;border-radius:8px;border:0;margin-top:5px}
+#overlay{position:fixed;inset:0;background:#031522c9;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.card{width:min(470px,100%);max-height:92vh;overflow:auto;background:#12384b;border:1px solid #ffffff55;border-radius:24px;padding:22px;color:#e9f8ff;text-align:center;box-shadow:0 20px 60px #0006}
+h1{margin:0 0 8px;color:#ffdc75;font-size:29px}p{line-height:1.45;color:#d6edf5;font-size:14px}
+.start{width:100%;padding:15px;border:0;border-radius:13px;background:#ffca43;color:#172a36;font-size:18px;font-weight:800;margin-top:8px}
+.small{font-size:11px;color:#a9cbd8}
+@media(min-width:700px){.ctrl{width:74px;height:74px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div class="hud">
- <div class="pill">🌴 ISLAND QUEST 3D V8<br>⭐ <span id="score">0</span></div>
- <div class="pill">🏁 <span id="distance">0</span> m<br>🏆 Best: <span id="best">0</span> m<br>🥇 Stage: <span id="stage">1</span></div>
+ <div class="pill">🌴 OUR ISLAND LIFE 3D<br>⭐ <span id="coins">0</span> · <span id="modeText">Walking</span></div>
+ <div class="pill">📍 <span id="placeText">Mannar</span><br>🧭 <span id="mission">Find the gold star</span></div>
 </div>
-<div id="tip">Tropical island • Beach huts • Palm trees • Collect stars & dodge rocks</div>
+<div id="hint">Explore the island • Walk or drive • Visit towns • Collect stars</div>
+<div id="places">🗺️ Travel to<select id="placeSelect">
+<option>Mannar</option><option>Vavuniya</option><option>Madhu</option><option>Jaffna</option><option>Trincomalee</option><option>Mullaitivu</option><option>Kilinochchi</option>
+</select></div>
+<button id="mode">🚗 GET IN CAR</button>
 <div class="controls">
  <div class="cluster"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
- <button class="ctrl" id="jump">JUMP ▲</button>
+ <div class="cluster"><button class="ctrl" id="back">▼</button><button class="ctrl" id="forward">▲</button><button class="ctrl" id="action">JUMP</button></div>
 </div>
-<div id="overlay">
- <div class="card">
-  <h1>ISLAND QUEST 3D</h1>
-  <p><b>V8 — TROPICAL ISLAND UPDATE</b><br>Explore a 3D island road with palm trees, beach huts, ocean views, animated running and collectible stars.</p>
-  <p>Use ◀ ▶ to change lanes and JUMP to leap over rocks. On mobile, you can also swipe.</p>
-  <button class="start" id="start">START 3D ADVENTURE</button>
-  <p class="small">Mobile-friendly 3D prototype • Internet is needed to load the 3D library.</p>
- </div>
-</div>
+<div id="overlay"><div class="card">
+<h1>OUR ISLAND LIFE 3D</h1>
+<p><b>V9 — SRI LANKA ISLAND ADVENTURE</b><br>Walk around a tropical town, drive a car, travel between seven Sri Lankan locations and collect stars.</p>
+<p>Use ▲ ▼ ◀ ▶ controls. Tap GET IN CAR to switch between walking and driving. Choose a town from the map list.</p>
+<button class="start" id="start">START ADVENTURE</button>
+<p class="small">3D mobile prototype. This is a first playable island sandbox, not a finished GTA-scale game. Internet is needed to load the 3D library.</p>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
-const root=document.getElementById('game');
-if(!window.THREE){document.querySelector('.card p').textContent='3D library could not load. Check your internet connection and refresh.';return;}
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x83d5e8);
-scene.fog=new THREE.Fog(0x83d5e8,28,115);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
-camera.position.set(0,5.8,10.5); camera.lookAt(0,1,0);
+const $=id=>document.getElementById(id),root=$('game');
+if(!window.THREE){$('hint').textContent='3D library did not load. Check internet and refresh.';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91d9e8);scene.fog=new THREE.Fog(0x91d9e8,38,150);
+const camera=new THREE.PerspectiveCamera( sixty=62,innerWidth/innerHeight,.1,240);
+camera.position.set(0,7,12);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdff8ff,0x4a7557,2.0));
-const sun=new THREE.DirectionalLight(0xfff1ce,2.1);sun.position.set(-7,14,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-const roadMat=mat(0x686d76),lineMat=mat(0xffe9b1),grassMat=mat(0x36a879),trunkMat=mat(0x795034),leafMat=mat(0x087b5c),rockMat=mat(0x566879),goldMat=new THREE.MeshStandardMaterial({color:0xffc928,emissive:0x9b5d00,emissiveIntensity:.55,metalness:.15,roughness:.3});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),grassMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.16;floor.position.z=-45;floor.receiveShadow=true;scene.add(floor);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(8.4,150),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,-.12,-48);road.receiveShadow=true;scene.add(road);
-for(let x of [-1.4,1.4]){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(.09,150),lineMat);stripe.rotation.x=-Math.PI/2;stripe.position.set(x,-.105,-48);scene.add(stripe);}
-const sunBall=new THREE.Mesh(new THREE.SphereGeometry(3.1,24,16),new THREE.MeshBasicMaterial({color:0xffdf83}));sunBall.position.set(-10,15,-55);scene.add(sunBall);
-function palm(x,z,s=1){
- let g=new THREE.Group();
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.23*s,2.9*s,8),trunkMat);
- trunk.position.y=1.35*s;trunk.rotation.z=-.08;trunk.castShadow=true;g.add(trunk);
- const crown=new THREE.Group();crown.position.set(-.12*s,2.78*s,0);
- for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.24*s,2.25*s,5),leafMat);leaf.position.set(Math.cos(a)*.78*s,-.28*s,Math.sin(a)*.78*s);leaf.rotation.z=-Math.cos(a)*.95;leaf.rotation.x=Math.sin(a)*.95;leaf.castShadow=true;crown.add(leaf);}
- g.add(crown);
- const coc=new THREE.Mesh(new THREE.SphereGeometry(.25*s,10,8),mat(0x8b5a2b));coc.position.y=2.8*s;g.add(coc);
- g.position.set(x,0,z);scene.add(g);return g;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4fbff,0x567052,2));
+const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x3ca978),roadmat=mat(0x626b70),sand=mat(0xd7bd83),wood=mat(0x795034),leaf=mat(0x087b5c),wall=mat(0xf0d5a0),roofmat=mat(0x9c5937),gold=new THREE.MeshStandardMaterial({color:0xffcc25,emissive:0x875000,emissiveIntensity:.4});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(260,260),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.15;floor.receiveShadow=true;scene.add(floor);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(11,220),roadmat);road.rotation.x=-Math.PI/2;road.position.set(0,-.08,-55);road.receiveShadow=true;scene.add(road);
+for(let x of [-2.7,2.7]){let l=new THREE.Mesh(new THREE.PlaneGeometry(.12,220),mat(0xffe9a8));l.rotation.x=-Math.PI/2;l.position.set(x,-.055,-55);scene.add(l);}
+function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function palm(x,z,s=1){let g=new THREE.Group();let t=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.2*s,2.8*s,8),wood);t.position.y=1.35*s;g.add(t);for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let f=new THREE.Mesh(new THREE.ConeGeometry(.22*s,2.2*s,5),leaf);f.position.set(Math.cos(a)*.7*s,2.7*s,Math.sin(a)*.7*s);f.rotation.z=-Math.cos(a)*.85;f.rotation.x=Math.sin(a)*.8;g.add(f);}g.position.set(x,0,z);scene.add(g);return g;}
+function house(x,z,s=1){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.BoxGeometry(3*s,1.8*s,2.5*s),wall);b.position.y=.9*s;g.add(b);let r=new THREE.Mesh(new THREE.ConeGeometry(2.5*s,1.2*s,4),roofmat);r.position.y=2.25*s;r.rotation.y=Math.PI/4;g.add(r);let d=new THREE.Mesh(new THREE.BoxGeometry(.55*s,1.1*s,.08),wood);d.position.set(0,.55*s,1.28*s);g.add(d);g.position.set(x,0,z);scene.add(g);return g;}
+const decor=[];
+for(let i=0;i<24;i++){let z=8-i*7;decor.push(palm(-9-(i%3),z,.8+(i%3)*.1));decor.push(palm(9+(i%2),z-3,.8));}
+const buildings=[];
+for(let i=0;i<10;i++)buildings.push(house(i%2?-15:15,-12-i*17,.75+(i%3)*.12));
+const sea=mat(0x28b7d0,.4);for(let side of [-1,1]){let m=new THREE.Mesh(new THREE.PlaneGeometry(80,240),sea);m.rotation.x=-Math.PI/2;m.position.set(side*55,-.18,-55);scene.add(m);}
+const hero=new THREE.Group();scene.add(hero);
+let torso=box(.72,1,.42,mat(0xffc83e),0,1.2,0);hero.add(torso);scene.remove(torso); // use local meshes below
+function localBox(parent,w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;}
+localBox(hero,.72,1,.42,mat(0xffc83e),0,1.2,0);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xe9b58d));head.position.y=1.95;hero.add(head);
+let hair=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x24242a));hair.position.y=2.1;hero.add(hair);
+const limbs=[];for(let x of [-.22,.22]){let p=new THREE.Group();p.position.set(x,.72,0);localBox(p,.2,.72,.22,mat(0x17465b),0,-.36,0);hero.add(p);limbs.push(p);}
+hero.position.set(0,0,3);
+const car=new THREE.Group();scene.add(car);
+localBox(car,2.15,.65,3.5,mat(0xc52c2c),0,.72,0);
+localBox(car,1.5,.8,1.7,mat(0x9bd8e8,.3),0,1.38,-.15);
+for(let x of [-1.05,1.05])for(let z of [-1.1,1.1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x20252a));w.rotation.z=Math.PI/2;w.position.set(x,.42,z);car.add(w);}
+car.position.set(0,0,3);car.visible=false;
+const pickups=[];for(let i=0;i<18;i++){let s=new THREE.Mesh(new THREE.OctahedronGeometry(.55),gold);s.position.set((Math.random()-.5)*9,.9,-10-i*9);s.castShadow=true;scene.add(s);pickups.push(s);}
+let active=false,inCar=false,coins=0,place='Mannar',vel=0,heading=0,move={f:0,b:0,l:0,r:0},jump=0,jumpV=0;
+const placeNames=['Mannar','Vavuniya','Madhu','Jaffna','Trincomalee','Mullaitivu','Kilinochchi'];
+$('placeSelect').addEventListener('change',e=>{place=e.target.value;$('placeText').textContent=place;hero.position.set(0,0,3);car.position.set(0,0,3);$('mission').textContent='Explore '+place;});
+function setMode(){if(!active)return;inCar=!inCar;hero.visible=!inCar;car.visible=inCar;$('mode').textContent=inCar?'🚶 GET OUT':'🚗 GET IN CAR';$('modeText').textContent=inCar?'Driving':'Walking';$('action').textContent=inCar?'BRAKE':'JUMP';}
+$('mode').onclick=setMode;
+function start(){active=true;$('overlay').style.display='none';}
+$('start').onclick=start;
+function bind(id,key){let b=$(id);const on=e=>{e.preventDefault();move[key]=1};const off=e=>{e.preventDefault();move[key]=0};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);}
+bind('forward','f');bind('back','b');bind('left','l');bind('right','r');
+$('action').addEventListener('pointerdown',e=>{e.preventDefault();if(inCar){vel*=.35;}else if(active&&jump===0){jumpV=7.5;}});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')move.f=1;if(e.key==='ArrowDown'||e.key==='s')move.b=1;if(e.key==='ArrowLeft'||e.key==='a')move.l=1;if(e.key==='ArrowRight'||e.key==='d')move.r=1;if(e.key===' '&&active&&!inCar&&jump===0)jumpV=7.5;});
+addEventListener('keyup',e=>{if(['ArrowUp','w'].includes(e.key))move.f=0;if(['ArrowDown','s'].includes(e.key))move.b=0;if(['ArrowLeft','a'].includes(e.key))move.l=0;if(['ArrowRight','d'].includes(e.key))move.r=0;});
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
+if(active){let obj=inCar?car:hero;let speed=inCar?12:5.2;let dir=(move.f-move.b);if(inCar){vel+=(dir*speed-vel)*dt*2.8;heading+=(move.r-move.l)*dt*1.7*(Math.abs(vel)>.2?Math.sign(vel):1);}else{obj.position.z-=dir*speed*dt;obj.position.x+=(move.r-move.l)*speed*dt;obj.position.x=THREE.MathUtils.clamp(obj.position.x,-4.5,4.5);if(jumpV!==0||jump>0){jump+=jumpV*dt;jumpV-=18*dt;if(jump<0){jump=0;jumpV=0;}}hero.position.y=Math.max(0,jump);}
+if(inCar){car.rotation.y=heading;car.position.x+=Math.sin(heading)*vel*dt;car.position.z-=Math.cos(heading)*vel*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-8,8);}
+let player=inCar?car:hero;
+for(let s of pickups){s.rotation.y+=dt*1.8;s.position.y=.9+Math.sin(now*.002+s.position.z)*.12;if(s.visible&&player.position.distanceTo(s.position)<1.6){s.visible=false;coins++;$('coins').textContent=coins;$('mission').textContent='Collected '+coins+' stars';}}
+decor.forEach(t=>{if(Math.abs(t.position.z-player.position.z)>100)t.position.z=player.position.z-90;});
+buildings.forEach(h=>{if(Math.abs(h.position.z-player.position.z)>115)h.position.z=player.position.z-95;});
+camera.position.x+=(player.position.x*.55-camera.position.x)*dt*3;camera.position.z+=(player.position.z+ (inCar?10:11)-camera.position.z)*dt*3;camera.position.y+=(inCar?6:6.5-camera.position.y)*dt*2;camera.lookAt(player.position.x,1.1,player.position.z-5);
 }
-function hut(x,z,s=1){
- const g=new THREE.Group();
- const wall=new THREE.Mesh(new THREE.BoxGeometry(2.6*s,1.65*s,2*s),mat(0xf0d7a1));wall.position.y=.85*s;wall.castShadow=true;g.add(wall);
- const roof=new THREE.Mesh(new THREE.ConeGeometry(2.05*s,.95*s,4),mat(0x9c5937));roof.position.y=2.05*s;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
- const door=new THREE.Mesh(new THREE.BoxGeometry(.48*s,.95*s,.08*s),mat(0x68432d));door.position.set(0,.48*s,1.04*s);g.add(door);
- const sign=new THREE.Mesh(new THREE.BoxGeometry(1.35*s,.35*s,.1*s),mat(0x087d86));sign.position.set(0,1.35*s,1.06*s);g.add(sign);
- g.position.set(x,0,z);scene.add(g);return g;
-}
-const scenery=[];
-for(let i=0;i<20;i++){
- let z=8-i*6.2;
- scenery.push(palm(-6.4-(i%3)*.75,z,.8+(i%3)*.13));
- scenery.push(palm(6.4+(i%2)*.85,z-2,.85+(i%3)*.12));
-}
-const huts=[];
-for(let i=0;i<6;i++){huts.push(hut(i%2?-10.2:10.2,-13-i*24,.78+(i%2)*.12));}
-const seaMat=new THREE.MeshStandardMaterial({color:0x25a9c2,roughness:.35,metalness:.05});
-for(let side of [-1,1]){
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(28,180),seaMat);sea.rotation.x=-Math.PI/2;sea.position.set(side*24,-.2,-48);scene.add(sea);
-}
-function makeHero(){
- let g=new THREE.Group();
- const body=new THREE.Mesh(new THREE.BoxGeometry(.72,1.05,.42),mat(0xffc83e));body.position.y=1.22;body.castShadow=true;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),mat(0xe9b58d));head.position.y=2.02;head.castShadow=true;g.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x25252b));hair.position.y=2.17;g.add(hair);
- const legs=[],arms=[];
- for(let x of [-.22,.22]){let pivot=new THREE.Group();pivot.position.set(x,.7,0);let leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.7,.24),mat(0x17465b));leg.position.y=-.35;leg.castShadow=true;pivot.add(leg);g.add(pivot);legs.push(pivot);}
- for(let x of [-.48,.48]){let pivot=new THREE.Group();pivot.position.set(x,1.55,0);let arm=new THREE.Mesh(new THREE.BoxGeometry(.18,.62,.2),mat(0xe9b58d));arm.position.y=-.28;arm.castShadow=true;pivot.add(arm);g.add(pivot);arms.push(pivot);}
- const pack=new THREE.Mesh(new THREE.BoxGeometry(.58,.65,.22),mat(0x087d86));pack.position.set(0,1.25,.29);g.add(pack);
- g.userData={legs,arms};return g;
-}
-const hero=makeHero();hero.position.set(0,0,3);scene.add(hero);
-const lanes=[-2.25,0,2.25];let lane=1,jump=0,jumpV=0,score=0,distance=0,stage=1,best=Number(localStorage.getItem('iq3best')||0),running=false,ended=false,speed=13;
-document.getElementById('best').textContent=best;
-const obstacles=[],stars=[];
-function rock(z){let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.62,0),rockMat);m.position.set(lanes[Math.floor(Math.random()*3)],.48,z);m.scale.set(1,.85,1);m.castShadow=true;scene.add(m);obstacles.push(m);}
-function star(z){let m=new THREE.Mesh(new THREE.OctahedronGeometry(.42),goldMat);m.position.set(lanes[Math.floor(Math.random()*3)],1.35,z);m.castShadow=true;scene.add(m);stars.push(m);}
-for(let i=0;i<13;i++){star(-10-i*9);if(i%2===1)rock(-17-i*13);}
-const clock=new THREE.Clock();let spawn=0,starSpawn=0,flash=0;
-function updateHud(){document.getElementById('score').textContent=score;document.getElementById('distance').textContent=Math.floor(distance);stage=1+Math.floor(distance/250);document.getElementById('stage').textContent=stage;}
-function endGame(){running=false;ended=true;best=Math.max(best,Math.floor(distance));localStorage.setItem('iq3best',best);document.getElementById('best').textContent=best;document.querySelector('.card h1').textContent='RUN COMPLETE';document.querySelector('.card p').innerHTML='⭐ Stars collected: <b>'+score+'</b><br>🏁 Distance: <b>'+Math.floor(distance)+' m</b><br>Best distance: <b>'+best+' m</b>';document.getElementById('start').textContent='PLAY AGAIN';document.getElementById('overlay').style.display='flex';}
-function start(){score=0;distance=0;stage=1;lane=1;jump=0;jumpV=0;speed=13;spawn=0;starSpawn=0;obstacles.forEach(o=>scene.remove(o));stars.forEach(o=>scene.remove(o));obstacles.length=0;stars.length=0;for(let i=0;i<12;i++){star(-10-i*9);if(i%2===1)rock(-17-i*13);}hero.position.set(0,0,3);running=true;ended=false;document.getElementById('overlay').style.display='none';updateHud();}
-function move(d){if(!running)return;lane=Math.max(0,Math.min(2,lane+d));}
-function doJump(){if(running&&jump===0){jumpV=8.2;}}
-document.getElementById('left').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});
-document.getElementById('right').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
-const jumpBtn=document.getElementById('jump');
-jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
-jumpBtn.addEventListener('click',e=>{e.preventDefault();doJump()});
-jumpBtn.addEventListener('touchstart',e=>{e.preventDefault();doJump()},{passive:false});
-document.getElementById('start').onclick=start;
-let sx=0,sy=0;renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});renderer.domElement.addEventListener('pointerup',e=>{if(!running)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<-35)doJump();});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);if(e.key===' '||e.key==='ArrowUp')doJump();});
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
-if(running){distance+=speed*dt/3.5;speed=Math.min(18,13+distance*.006);hero.position.x+=(lanes[lane]-hero.position.x)*Math.min(1,dt*12);if(jump>0||jumpV>0){jump+=jumpV*dt;jumpV-=21*dt;if(jump<0){jump=0;jumpV=0;}}hero.position.y=Math.max(0,jump);
-const runT=distance*1.7;hero.userData.legs[0].rotation.x=Math.sin(runT)*.62;hero.userData.legs[1].rotation.x=-Math.sin(runT)*.62;hero.userData.arms[0].rotation.x=-Math.sin(runT)*.48;hero.userData.arms[1].rotation.x=Math.sin(runT)*.48;
-hero.rotation.z=(lanes[lane]-hero.position.x)*-.045;
-spawn+=dt;starSpawn+=dt;if(spawn>1.25){rock(-105);spawn=0;}if(starSpawn>1.0){star(-105);starSpawn=0;}
-for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.position.z+=speed*dt;o.rotation.x+=dt*.7;o.rotation.y+=dt;if(o.position.z>8){scene.remove(o);obstacles.splice(i,1);continue;}if(Math.abs(o.position.z-3)<.78&&Math.abs(o.position.x-hero.position.x)<.9&&jump<.85){endGame();break;}}
-for(let i=stars.length-1;i>=0;i--){let s=stars[i];s.position.z+=speed*dt;s.rotation.y+=dt*2.4;s.rotation.z+=dt*.6;if(s.position.z>8){scene.remove(s);stars.splice(i,1);continue;}if(Math.abs(s.position.z-3)<.85&&Math.abs(s.position.x-hero.position.x)<.9&&Math.abs(s.position.y-(1.35+jump))<1.6){score++;scene.remove(s);stars.splice(i,1);}}
-scenery.forEach(t=>{t.position.z+=speed*dt;if(t.position.z>12)t.position.z=-115;});
-huts.forEach(h=>{h.position.z+=speed*dt;if(h.position.z>18)h.position.z-=144;});
-camera.position.x+=(hero.position.x*.16-camera.position.x)*dt*2;camera.lookAt(hero.position.x*.12,1.05,-2);updateHud();}
 renderer.render(scene,camera);}
-animate();
+requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 })();
 </script>
-</body>
-</html>
+</body></html>
