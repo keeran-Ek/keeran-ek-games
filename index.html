@@ -27,25 +27,25 @@ h1{font-size:29px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><div class="pill">🌴 ISLAND QUEST<br>⭐ <span id="coins">0</span></div><div class="pill">🏁 Distance: <span id="dist">0</span> m<br>🧠 Puzzles: <span id="solved">0</span><br>🏆 Best: <span id="best">0</span> m</div></div>
+<div id="top"><div class="pill">🌴 ISLAND QUEST<br>⭐ <span id="coins">0</span></div><div class="pill">🏁 Distance: <span id="dist">0</span> m<br>🧠 Puzzles: <span id="solved">0</span><br>🏆 Best: <span id="best">0</span> m<br>🏅 Stage: <span id="stage">1</span></div></div>
 <div id="tip">Choose a character and world: Island, Beach, Forest or City. Run, dodge, collect stars and solve brain gates!</div>
 <div id="buttons"><button class="control" id="left">◀</button><button class="control" id="jump">JUMP ▲</button><button class="control" id="right">▶</button></div>
-<div id="overlay"><div class="card"><h1>ISLAND<br>QUEST</h1><p><b>RUN • DODGE • THINK</b><br>Explore a colourful island trail, collect stars and solve little puzzles at checkpoints.</p><p>Controls: ◀ ▶ to move, JUMP to leap over obstacles.</p>
+<div id="overlay"><div class="card"><h1>ISLAND<br>QUEST</h1><p><b>RUN • DODGE • THINK</b><br>Explore 6 worlds, collect stars, clear 5 puzzle types, earn stage rewards and claim a daily gift.</p><p>Controls: ◀ ▶ to move, JUMP to leap over obstacles.</p>
 <label class="small" for="hero">Choose your character</label>
 <select id="hero" style="width:100%;padding:11px;border-radius:10px;margin:6px 0;background:#eaf6f8;color:#163747;font-weight:bold">
 <option value="gold">⭐ Island Hero</option><option value="blue">🌊 Ocean Runner</option><option value="pink">🌺 Flower Runner</option><option value="green">🌿 Jungle Explorer</option>
 </select>
 <label class="small" for="level">Choose your level</label>
 <select id="level" style="width:100%;padding:11px;border-radius:10px;margin:6px 0;background:#eaf6f8;color:#163747;font-weight:bold">
-<option value="island">🌴 Island Trail</option><option value="beach">🏖️ Sunny Beach</option><option value="forest">🌳 Green Forest</option><option value="city">🏙️ Colour City</option>
+<option value="island">🌴 Island Trail</option><option value="beach">🏖️ Sunny Beach</option><option value="forest">🌳 Green Forest</option><option value="city">🏙️ Colour City</option><option value="lagoon">🛶 Blue Lagoon</option><option value="temple">🛕 Temple Town</option>
 </select>
-<button class="primary" id="soundToggle" type="button">🔊 SOUND: ON</button><button class="primary" id="start">START ADVENTURE</button><p class="small">A small mobile-friendly game prototype. Your best score is kept only while this page stays open.</p></div></div>
+<button class="primary" id="soundToggle" type="button">🔊 SOUND: ON</button><button class="primary" id="dailyReward" type="button">🎁 CLAIM DAILY GIFT</button><button class="primary" id="start">START ADVENTURE</button><p class="small">V5 prototype • Best score and daily gift are saved in this browser when storage is available.</p></div></div>
 <div id="puzzle"><div class="card"><h1>🧠 BRAIN GATE</h1><p id="question">Solve the challenge to open the path.</p><div class="answers" id="answers"></div><p class="small">Choose the correct answer to continue your run.</p></div></div>
 <div id="message"></div>
 <script>
 (()=>{
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,active=false,paused=false,gameOver=false;
-let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=0.75,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island',soundOn=true,best=0,audioCtx=null;
+let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=0.75,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island',soundOn=true,best=0,audioCtx=null,stage=1,rewardMarks=[250,500,800,1200,1700];
 const held={left:false,right:false};
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const laneX=i=>W*(.29+i*.21);
@@ -68,6 +68,7 @@ document.getElementById('coins').textContent=coins;
 document.getElementById('dist').textContent=Math.floor(distance);
 document.getElementById('solved').textContent=solved;
 document.getElementById('best').textContent=best;
+document.getElementById('stage').textContent=stage;
 }
 function addItem(type,l){items.push({type,lane:l,z:-H*.18,done:false})}
 function drawBackground(){
@@ -75,7 +76,9 @@ let palettes={
  island:['#79c9e8','#c7e8cf','#4f9c69','#b78b58','#237b58'],
  beach:['#53c9e8','#d8f4e9','#55b7a1','#e5c17c','#168d9a'],
  forest:['#5fa9a0','#b9d9a1','#3f8756','#9b8054','#1c6846'],
- city:['#83b9e8','#d5e2f2','#8299b3','#777b88','#596b83']
+ city:['#83b9e8','#d5e2f2','#8299b3','#777b88','#596b83'],
+ lagoon:['#42bddd','#c6f1e8','#42a99b','#d5bb83','#167d82'],
+ temple:['#f4b77c','#f8e2b5','#79a86b','#bd9363','#8b6942']
 };
 let pal=palettes[level]||palettes.island;
 let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,pal[0]);sky.addColorStop(.55,pal[1]);sky.addColorStop(1,pal[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -97,7 +100,11 @@ ctx.fillStyle=outfits[hero]||outfits.gold;ctx.fillRect(x-12,base-32,24,22);
 if(hero==='pink'){ctx.fillStyle='#f47fae';ctx.beginPath();ctx.arc(x,base-64,7,0,7);ctx.fill()}
 if(hero==='green'){ctx.fillStyle='#4b9d4d';ctx.fillRect(x-13,base-61,26,6)}
 ctx.fillStyle='#19394b';ctx.fillRect(x-10,base-10,8,19);ctx.fillRect(x+3,base-10,8,19)}
-function draw(){drawBackground();drawItems();drawPlayer();if(active&&!paused&&!gameOver){distance+=speed*.13;document.getElementById('dist').textContent=Math.floor(distance)}requestAnimationFrame(draw)}
+function draw(){drawBackground();drawItems();drawPlayer();if(active&&!paused&&!gameOver){distance+=speed*.13;
+let nextStage=stage;
+while(nextStage<=rewardMarks.length && distance>=rewardMarks[nextStage-1])nextStage++;
+if(nextStage>stage){stage=nextStage;coins+=5;updateHud();beep(920,.18,'triangle');toast('STAGE UP! +5 STARS')}
+document.getElementById('dist').textContent=Math.floor(distance)}requestAnimationFrame(draw)}
 function spawnItems(){spawn++;
 if(spawn%54===0){let l=Math.floor(Math.random()*3);addItem('star',l)}
 if(spawn%240===0){let l=Math.floor(Math.random()*3);addItem('rock',l)}
@@ -113,7 +120,7 @@ function openPuzzle(){
 paused=true;questionNo++;
 const box=document.getElementById('answers');box.innerHTML='';
 let correct='',prompt='',opts=[];
-const kind=(questionNo-1)%3;
+const kind=(questionNo-1)%5;
 if(kind===0){
 let x=Math.floor(Math.random()*8)+3,y=Math.floor(Math.random()*8)+2;
 correct=String(x+y);prompt=`MATH CHALLENGE: ${x} + ${y} = ?`;
@@ -126,6 +133,16 @@ opts=[correct,String((Number(correct)+1)%9+1),String((Number(correct)+3)%9+1),St
 const words=[['Which one is a fruit?','MANGO','CHAIR','SHOE','ROAD'],['Which one can fly?','BIRD','FISH','TREE','STONE'],['Which one grows on a tree?','COCONUT','SPOON','BUS','BOOK']];
 const q=words[Math.floor(Math.random()*words.length)];
 prompt='WORD CHALLENGE: '+q[0];correct=q[1];opts=q.slice(1);
+}
+if(kind===3){
+const shapes=[['🔴','🔵','🔴','🔴'],['⭐','🌙','⭐','⭐'],['🍎','🍌','🍎','🍎']];
+const q=shapes[Math.floor(Math.random()*shapes.length)];
+correct=q[1];prompt=`PATTERN CHALLENGE: Which symbol is different? ${q.join('  ')}`;
+opts=[q[0],q[1],q[2],q[3]];
+}else if(kind===4){
+const qs=[['How many days are in a week?','7','5','8','10'],['Which is the largest?','9','3','6','2'],['What comes after J?','K','H','I','L']];
+const q=qs[Math.floor(Math.random()*qs.length)];
+prompt='QUICK THINK: '+q[0];correct=q[1];opts=q.slice(1);
 }
 opts=[...new Set(opts)];
 while(opts.length<4)opts.push(String(Math.floor(Math.random()*20)+1));
@@ -147,6 +164,21 @@ best=Math.max(best,Math.floor(distance));
 try{localStorage.setItem('islandQuestBest',String(best))}catch(e){}
 updateHud();gameOver=true;active=false;document.getElementById('overlay').style.display='flex';document.querySelector('#overlay h1').innerHTML='TRAIL<br>FINISHED';document.querySelector('#overlay p').innerHTML=msg+`<br>⭐ Stars: ${coins} &nbsp; 🧠 Puzzles: ${solved}<br>Try again and beat your score!`;document.getElementById('start').textContent='PLAY AGAIN'}
 try{best=Number(localStorage.getItem('islandQuestBest')||0)}catch(e){best=0}
+
+try{
+const today=new Date().toLocaleDateString();
+const claimed=localStorage.getItem('islandQuestDaily')===today;
+const gift=document.getElementById('dailyReward');
+gift.textContent=claimed?'🎁 DAILY GIFT CLAIMED':'🎁 CLAIM DAILY GIFT';
+gift.onclick=()=>{
+const now=new Date().toLocaleDateString();
+if(localStorage.getItem('islandQuestDaily')===now){toast('Daily gift already claimed');return}
+localStorage.setItem('islandQuestDaily',now);
+gift.textContent='🎁 DAILY GIFT CLAIMED';
+coins+=10;updateHud();beep(880,.16,'triangle');toast('Daily gift! +10 stars');
+};
+}catch(e){}
+
 document.getElementById('soundToggle').onclick=()=>{
 soundOn=!soundOn;document.getElementById('soundToggle').textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF';
 if(soundOn)beep(660,.12,'triangle');
