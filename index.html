@@ -27,7 +27,7 @@ h1{font-size:29px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><div class="pill">🌴 ISLAND QUEST<br>⭐ <span id="coins">0</span></div><div class="pill">🏁 Distance: <span id="dist">0</span> m<br>🧠 Puzzles: <span id="solved">0</span></div></div>
+<div id="top"><div class="pill">🌴 ISLAND QUEST<br>⭐ <span id="coins">0</span></div><div class="pill">🏁 Distance: <span id="dist">0</span> m<br>🧠 Puzzles: <span id="solved">0</span><br>🏆 Best: <span id="best">0</span> m</div></div>
 <div id="tip">Choose a character and world: Island, Beach, Forest or City. Run, dodge, collect stars and solve brain gates!</div>
 <div id="buttons"><button class="control" id="left">◀</button><button class="control" id="jump">JUMP ▲</button><button class="control" id="right">▶</button></div>
 <div id="overlay"><div class="card"><h1>ISLAND<br>QUEST</h1><p><b>RUN • DODGE • THINK</b><br>Explore a colourful island trail, collect stars and solve little puzzles at checkpoints.</p><p>Controls: ◀ ▶ to move, JUMP to leap over obstacles.</p>
@@ -39,20 +39,36 @@ h1{font-size:29px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-
 <select id="level" style="width:100%;padding:11px;border-radius:10px;margin:6px 0;background:#eaf6f8;color:#163747;font-weight:bold">
 <option value="island">🌴 Island Trail</option><option value="beach">🏖️ Sunny Beach</option><option value="forest">🌳 Green Forest</option><option value="city">🏙️ Colour City</option>
 </select>
-<button class="primary" id="start">START ADVENTURE</button><p class="small">A small mobile-friendly game prototype. Your best score is kept only while this page stays open.</p></div></div>
+<button class="primary" id="soundToggle" type="button">🔊 SOUND: ON</button><button class="primary" id="start">START ADVENTURE</button><p class="small">A small mobile-friendly game prototype. Your best score is kept only while this page stays open.</p></div></div>
 <div id="puzzle"><div class="card"><h1>🧠 BRAIN GATE</h1><p id="question">Solve the challenge to open the path.</p><div class="answers" id="answers"></div><p class="small">Choose the correct answer to continue your run.</p></div></div>
 <div id="message"></div>
 <script>
 (()=>{
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,active=false,paused=false,gameOver=false;
-let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=2.8,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island';
+let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=2.8,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island',soundOn=true,best=0,audioCtx=null;
 const held={left:false,right:false};
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const laneX=i=>W*(.29+i*.21);
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function beep(freq=440,duration=.09,type='sine'){
+if(!soundOn)return;
+try{
+audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended')audioCtx.resume();
+const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(.055,audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);
+}catch(e){}
+}
 function toast(t){const e=document.getElementById('message');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',1000)}
 function reset(){lane=1;y=0;vy=0;jumping=false;coins=0;distance=0;solved=0;speed=2.8;items=[];spawn=0;gateAt=1050;gameOver=false;startedAt=0;paused=false;updateHud()}
-function updateHud(){document.getElementById('coins').textContent=coins;document.getElementById('dist').textContent=Math.floor(distance);document.getElementById('solved').textContent=solved}
+function updateHud(){
+document.getElementById('coins').textContent=coins;
+document.getElementById('dist').textContent=Math.floor(distance);
+document.getElementById('solved').textContent=solved;
+document.getElementById('best').textContent=best;
+}
 function addItem(type,l){items.push({type,lane:l,z:-H*.18,done:false})}
 function drawBackground(){
 let palettes={
@@ -89,19 +105,59 @@ if(distance>gateAt){addItem('gate',1);gateAt+=1050}}
 function step(){if(!active||paused||gameOver){requestAnimationFrame(step);return}
 if(held.left)lane=Math.max(0,lane-0.12);if(held.right)lane=Math.min(2,lane+0.12);lane=Math.round(lane*10)/10;
 if(jumping){y+=vy;vy-=.9;if(y<=0){y=0;jumping=false}}
-spawnItems();for(const it of items){it.z+=speed;if(it.z>H*.73&&!it.done&&it.type!=='gate'&&performance.now()-startedAt>4500){if(Math.abs(lane-it.lane)<.42){it.done=true;if(it.type==='star'){coins++;updateHud();toast('+1 STAR')}else if(!jumping){endGame('You bumped into an obstacle!')}}else if(it.z>H*.76)it.done=true}
+spawnItems();for(const it of items){it.z+=speed;if(it.z>H*.73&&!it.done&&it.type!=='gate'&&performance.now()-startedAt>4500){if(Math.abs(lane-it.lane)<.42){it.done=true;if(it.type==='star'){coins++;updateHud();beep(760,.12,'triangle');toast('+1 STAR')}else if(!jumping){endGame('You bumped into an obstacle!')}}else if(it.z>H*.76)it.done=true}
 if(it.type==='gate'&&it.z>H*.73&&!it.done){it.done=true;openPuzzle()}}
 items=items.filter(i=>!i.done&&i.z<H*.85);speed=Math.min(4.2,2.8+distance/5000);requestAnimationFrame(step)}
-function jump(){if(active&&!paused&&!jumping){jumping=true;vy=15}}
-function openPuzzle(){paused=true;questionNo++;let a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2,correct=a+b;document.getElementById('question').textContent=`Quick challenge: ${a} + ${b} = ?`;let opts=[correct,correct+1,Math.max(1,correct-2),correct+3].sort(()=>Math.random()-.5);let box=document.getElementById('answers');box.innerHTML='';opts.forEach(n=>{let btn=document.createElement('button');btn.className='answer';btn.textContent=n;btn.onclick=()=>{document.getElementById('puzzle').style.display='none';paused=false;if(n===correct){solved++;coins+=3;updateHud();toast('Correct! +3 stars')}else toast('Not quite! Keep going!')};box.appendChild(btn)});document.getElementById('puzzle').style.display='flex'}
-function endGame(msg){gameOver=true;active=false;document.getElementById('overlay').style.display='flex';document.querySelector('#overlay h1').innerHTML='TRAIL<br>FINISHED';document.querySelector('#overlay p').innerHTML=msg+`<br>⭐ Stars: ${coins} &nbsp; 🧠 Puzzles: ${solved}<br>Try again and beat your score!`;document.getElementById('start').textContent='PLAY AGAIN'}
+function jump(){if(active&&!paused&&!jumping){jumping=true;vy=15;beep(520,.1,'sine')}}
+function openPuzzle(){
+paused=true;questionNo++;
+const box=document.getElementById('answers');box.innerHTML='';
+let correct='',prompt='',opts=[];
+const kind=(questionNo-1)%3;
+if(kind===0){
+let x=Math.floor(Math.random()*8)+3,y=Math.floor(Math.random()*8)+2;
+correct=String(x+y);prompt=`MATH CHALLENGE: ${x} + ${y} = ?`;
+opts=[correct,String(x+y+1),String(Math.max(1,x+y-2)),String(x+y+3)];
+}else if(kind===1){
+let seq=Array.from({length:3},()=>Math.floor(Math.random()*8)+1);
+correct=String(seq[1]);prompt=`MEMORY CHALLENGE: Remember ${seq.join(' • ')}. Which was the middle number?`;
+opts=[correct,String((Number(correct)+1)%9+1),String((Number(correct)+3)%9+1),String((Number(correct)+5)%9+1)];
+}else{
+const words=[['Which one is a fruit?','MANGO','CHAIR','SHOE','ROAD'],['Which one can fly?','BIRD','FISH','TREE','STONE'],['Which one grows on a tree?','COCONUT','SPOON','BUS','BOOK']];
+const q=words[Math.floor(Math.random()*words.length)];
+prompt='WORD CHALLENGE: '+q[0];correct=q[1];opts=q.slice(1);
+}
+opts=[...new Set(opts)];
+while(opts.length<4)opts.push(String(Math.floor(Math.random()*20)+1));
+opts.sort(()=>Math.random()-.5);
+document.getElementById('question').textContent=prompt;
+opts.forEach(value=>{
+let btn=document.createElement('button');btn.className='answer';btn.textContent=value;
+btn.onclick=()=>{
+document.getElementById('puzzle').style.display='none';paused=false;
+if(value===correct){solved++;coins+=3;updateHud();beep(880,.16,'triangle');toast('Correct! +3 stars')}
+else{beep(180,.2,'sawtooth');toast('Not quite! Keep going!')}
+};
+box.appendChild(btn);
+});
+document.getElementById('puzzle').style.display='flex';
+}
+function endGame(msg){
+best=Math.max(best,Math.floor(distance));
+try{localStorage.setItem('islandQuestBest',String(best))}catch(e){}
+updateHud();gameOver=true;active=false;document.getElementById('overlay').style.display='flex';document.querySelector('#overlay h1').innerHTML='TRAIL<br>FINISHED';document.querySelector('#overlay p').innerHTML=msg+`<br>⭐ Stars: ${coins} &nbsp; 🧠 Puzzles: ${solved}<br>Try again and beat your score!`;document.getElementById('start').textContent='PLAY AGAIN'}
+try{best=Number(localStorage.getItem('islandQuestBest')||0)}catch(e){best=0}
+document.getElementById('soundToggle').onclick=()=>{
+soundOn=!soundOn;document.getElementById('soundToggle').textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF';
+if(soundOn)beep(660,.12,'triangle');
+};
 function start(){hero=document.getElementById('hero').value;level=document.getElementById('level').value;reset();startedAt=performance.now();active=true;document.getElementById('overlay').style.display='none';document.querySelector('#overlay h1').innerHTML='ISLAND<br>QUEST';document.getElementById('start').textContent='START ADVENTURE';requestAnimationFrame(step)}
 document.getElementById('start').onclick=start;
 function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))}
 bind('left','left');bind('right','right');document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')held.left=true;if(e.key==='ArrowRight'||e.key==='d')held.right=true;if(e.key===' '||e.key==='ArrowUp')jump()});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')held.left=false;if(e.key==='ArrowRight'||e.key==='d')held.right=false});
-draw();
+updateHud();draw();
 })();
 </script>
 </body></html>
