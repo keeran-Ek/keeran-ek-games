@@ -3,76 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ISLAND QUEST — Run & Think</title>
+<meta name="theme-color" content="#102c3b">
+<title>ISLAND QUEST — Run • Dodge • Think</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102c3b;font-family:system-ui,Arial;color:#fff}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.pill{background:#09283bdc;border:1px solid #ffffff35;border-radius:14px;padding:8px 12px;font-size:13px;box-shadow:0 5px 15px #0003}
-#tip{position:fixed;left:10px;top:67px;background:#09283bdc;border-radius:12px;padding:8px 11px;font-size:11px;max-width:70%;line-height:1.35}
-#buttons{position:fixed;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
-.control{pointer-events:auto;width:76px;height:68px;border:1px solid #ffffff60;border-radius:18px;background:#09283bdc;color:white;font-size:25px;font-weight:800;touch-action:none;box-shadow:0 5px 14px #0004}
-#jump{background:#ffca43;color:#263238;border:0;width:94px}
-#overlay{position:fixed;inset:0;background:linear-gradient(150deg,#082638ee,#123e4eee);display:flex;align-items:center;justify-content:center;padding:18px}
-.card{width:min(440px,100%);background:#12394b;border:1px solid #ffffff35;border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 55px #0007}
-h1{font-size:29px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-height:1.5;color:#d6e8ee}
-.primary{width:100%;padding:14px;border:0;border-radius:13px;background:#ffca43;color:#263238;font-weight:900;font-size:16px;margin-top:8px}
-#puzzle{position:fixed;inset:0;background:#061c2be8;display:none;align-items:center;justify-content:center;padding:18px}
-#puzzle .card{background:#17465a}
+.pill{background:#09283be8;border:1px solid #ffffff35;border-radius:15px;padding:8px 12px;font-size:13px;line-height:1.5;box-shadow:0 5px 15px #0003}
+#tip{position:fixed;left:10px;right:10px;top:83px;background:#09283bdc;border-radius:12px;padding:8px 11px;font-size:11px;max-width:560px;line-height:1.35;pointer-events:none}
+#buttons{position:fixed;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 16px;pointer-events:none;gap:10px}
+.control{pointer-events:auto;width:76px;height:68px;border:1px solid #ffffff60;border-radius:18px;background:#09283be8;color:white;font-size:25px;font-weight:800;touch-action:none;box-shadow:0 5px 14px #0004}
+#jump{background:#ffca43;color:#263238;border:0;width:112px;height:76px;font-size:21px}
+#pause{position:fixed;right:12px;top:88px;width:42px;height:38px;border:1px solid #ffffff55;border-radius:11px;background:#09283be8;color:white;font-weight:900;display:none}
+#overlay,#pauseScreen,#puzzle{position:fixed;inset:0;background:linear-gradient(150deg,#082638ed,#123e4eee);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#pauseScreen,#puzzle{display:none}
+.card{width:min(460px,100%);max-height:94vh;overflow:auto;background:#12394b;border:1px solid #ffffff35;border-radius:22px;padding:20px;text-align:center;box-shadow:0 20px 55px #0007}
+h1{font-size:30px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-height:1.5;color:#d6e8ee}
+.primary{width:100%;padding:13px;border:0;border-radius:13px;background:#ffca43;color:#263238;font-weight:900;font-size:16px;margin-top:8px}
+select{width:100%;padding:12px;border-radius:10px;margin:6px 0 12px;background:#eaf6f8;color:#163747;font-weight:bold;border:0}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
 .answer{padding:14px;border:1px solid #ffffff55;border-radius:12px;background:#0d3042;color:#fff;font-size:18px;font-weight:bold}
-#message{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);background:#09283bee;border-radius:14px;padding:12px 18px;display:none;font-weight:bold;text-align:center}
+#message{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);background:#09283bf2;border-radius:14px;padding:12px 18px;display:none;font-weight:bold;text-align:center;pointer-events:none}
 .small{font-size:11px;color:#a9c8d3}
+.row{display:flex;gap:8px}.row .primary{flex:1}
+@media(max-height:650px){.card{padding:14px}h1{font-size:25px}#tip{top:75px}.control{height:58px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><div class="pill">🌴 ISLAND QUEST<br>⭐ <span id="coins">0</span></div><div class="pill">🏁 Distance: <span id="dist">0</span> m<br>🧠 Puzzles: <span id="solved">0</span><br>🏆 Best: <span id="best">0</span> m<br>🏅 Stage: <span id="stage">1</span></div></div>
-<div id="tip">Choose a character and world: Island, Beach, Forest or City. Run, dodge, collect stars and solve brain gates!</div>
-<div id="buttons"><button class="control" id="left">◀</button><button class="control" id="jump">JUMP ▲</button><button class="control" id="right">▶</button></div>
-<div id="overlay"><div class="card"><h1>ISLAND<br>QUEST</h1><p><b>RUN • DODGE • THINK</b><br>Explore 6 worlds, collect stars, clear 5 puzzle types, earn stage rewards and claim a daily gift.</p><p>Controls: ◀ ▶ to move, JUMP to leap over obstacles.</p>
-<label class="small" for="hero">Choose your character</label>
-<select id="hero" style="width:100%;padding:11px;border-radius:10px;margin:6px 0;background:#eaf6f8;color:#163747;font-weight:bold">
-<option value="gold">⭐ Island Hero</option><option value="blue">🌊 Ocean Runner</option><option value="pink">🌺 Flower Runner</option><option value="green">🌿 Jungle Explorer</option>
-</select>
-<label class="small" for="level">Choose your level</label>
-<select id="level" style="width:100%;padding:11px;border-radius:10px;margin:6px 0;background:#eaf6f8;color:#163747;font-weight:bold">
-<option value="island">🌴 Island Trail</option><option value="beach">🏖️ Sunny Beach</option><option value="forest">🌳 Green Forest</option><option value="city">🏙️ Colour City</option><option value="lagoon">🛶 Blue Lagoon</option><option value="temple">🛕 Temple Town</option>
-</select>
-<button class="primary" id="soundToggle" type="button">🔊 SOUND: ON</button><button class="primary" id="dailyReward" type="button">🎁 CLAIM DAILY GIFT</button><button class="primary" id="start">START ADVENTURE</button><p class="small">V5 prototype • Best score and daily gift are saved in this browser when storage is available.</p></div></div>
-<div id="puzzle"><div class="card"><h1>🧠 BRAIN GATE</h1><p id="question">Solve the challenge to open the path.</p><div class="answers" id="answers"></div><p class="small">Choose the correct answer to continue your run.</p></div></div>
+<div id="top">
+ <div class="pill">🌴 ISLAND QUEST<br>⭐ <span id="coins">0</span></div>
+ <div class="pill">🏁 <span id="dist">0</span> m<br>🧠 <span id="solved">0</span> · 🏆 <span id="best">0</span> m<br>🏅 Stage <span id="stage">1</span></div>
+</div>
+<div id="tip">Move left/right to collect ⭐ stars. Jump over rocks. Clear brain gates to earn bonus stars.</div>
+<button id="pause">Ⅱ</button>
+<div id="buttons"><button class="control" id="left" aria-label="Move left">◀</button><button class="control" id="jump">JUMP ▲</button><button class="control" id="right" aria-label="Move right">▶</button></div>
+<div id="overlay"><div class="card">
+ <h1>ISLAND QUEST</h1><p><b>RUN • DODGE • THINK</b><br>Explore six colourful worlds. Collect stars, avoid obstacles, beat stages and solve quick brain challenges.</p>
+ <label class="small" for="hero">Choose your character</label>
+ <select id="hero"><option value="gold">⭐ Island Hero</option><option value="blue">🌊 Ocean Runner</option><option value="pink">🌺 Flower Runner</option><option value="green">🌿 Jungle Explorer</option></select>
+ <label class="small" for="level">Choose your world</label>
+ <select id="level"><option value="island">🌴 Island Trail</option><option value="beach">🏖️ Sunny Beach</option><option value="forest">🌳 Green Forest</option><option value="city">🏙️ Colour City</option><option value="lagoon">🛶 Blue Lagoon</option><option value="temple">🛕 Temple Town</option></select>
+ <label class="small" for="difficulty">Game speed</label>
+ <select id="difficulty"><option value="easy">Easy — relaxed</option><option value="normal" selected>Normal</option><option value="fast">Fast — challenge</option></select>
+ <div class="row"><button class="primary" id="soundToggle">🔊 SOUND: ON</button><button class="primary" id="dailyReward">🎁 DAILY GIFT</button></div>
+ <button class="primary" id="start">START ADVENTURE</button>
+ <p class="small">Your best distance and gift are saved on this device when browser storage is available.</p>
+</div></div>
+<div id="pauseScreen"><div class="card"><h1>PAUSED</h1><p>Take a breath. Your run is waiting.</p><button class="primary" id="resume">CONTINUE</button><button class="primary" id="restart">RESTART RUN</button><button class="primary" id="home">MAIN MENU</button></div></div>
+<div id="puzzle"><div class="card"><h1>🧠 BRAIN GATE</h1><p id="question">Solve the challenge to open the path.</p><div class="answers" id="answers"></div><p class="small">Correct answer: +3 stars. No penalty for a wrong answer.</p></div></div>
 <div id="message"></div>
 <script>
 (()=>{
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,active=false,paused=false,gameOver=false;
-let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=0.75,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island',soundOn=true,best=0,audioCtx=null,stage=1,rewardMarks=[100,200,350,500,700];
-const held={left:false,right:false};
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,active=false,paused=false,gameOver=false,frame=0;
+let lane=1,playerY=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=.7,items=[],spawn=0,gateAt=650,questionNo=0,hero='gold',level='island',soundOn=true,best=0,audioCtx=null,stage=1,lastTime=0,elapsed=0;
+const held={left:false,right:false},stageMarks=[100,200,350,500,700,950,1250,1600,2000];
+const $=id=>document.getElementById(id);
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const laneX=i=>W*(.29+i*.21);
-function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function beep(freq=440,duration=.09,type='sine'){
-if(!soundOn)return;
-try{
-audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-if(audioCtx.state==='suspended')audioCtx.resume();
-const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(.055,audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
-osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);
-}catch(e){}
-}
-function toast(t){const e=document.getElementById('message');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',1000)}
-function reset(){lane=1;y=0;vy=0;jumping=false;coins=0;distance=0;solved=0;speed=0.75;items=[];spawn=0;gateAt=1050;gameOver=false;startedAt=0;paused=false;updateHud()}
-function updateHud(){
-document.getElementById('coins').textContent=coins;
-document.getElementById('dist').textContent=Math.floor(distance);
-document.getElementById('solved').textContent=solved;
-document.getElementById('best').textContent=best;
-document.getElementById('stage').textContent=stage;
-}
-function addItem(type,l){items.push({type,lane:l,z:-H*.18,done:false})}
-function drawBackground(){
-let palettes={
+function roundRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function beep(freq=440,duration=.09,type='sine'){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
+function toast(t){const e=$('message');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',850)}
+function loadBest(){try{best=Number(localStorage.getItem('islandQuestBest')||0)}catch(e){best=0}}
+function saveBest(){if(Math.floor(distance)>best){best=Math.floor(distance);try{localStorage.setItem('islandQuestBest',String(best))}catch(e){}}}
+function hud(){$('coins').textContent=coins;$('dist').textContent=Math.floor(distance);$('solved').textContent=solved;$('best').textContent=best;$('stage').textContent=stage}
+function reset(){lane=1;playerY=0;vy=0;jumping=false;coins=0;distance=0;solved=0;items=[];spawn=0;gateAt=650;stage=1;elapsed=0;gameOver=false;paused=false;frame=0;speed=Number($('difficulty').value==='easy'?.48:$('difficulty').value==='fast'?.88:.68);hud()}
+function addItem(type,l){items.push({type,lane:l,z:-H*.16,done:false})}
+const palettes={
  island:['#79c9e8','#c7e8cf','#4f9c69','#b78b58','#237b58'],
  beach:['#53c9e8','#d8f4e9','#55b7a1','#e5c17c','#168d9a'],
  forest:['#5fa9a0','#b9d9a1','#3f8756','#9b8054','#1c6846'],
@@ -80,116 +78,55 @@ let palettes={
  lagoon:['#42bddd','#c6f1e8','#42a99b','#d5bb83','#167d82'],
  temple:['#f4b77c','#f8e2b5','#79a86b','#bd9363','#8b6942']
 };
-let pal=palettes[level]||palettes.island;
-let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,pal[0]);sky.addColorStop(.55,pal[1]);sky.addColorStop(1,pal[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#ffe18b';ctx.beginPath();ctx.arc(W*.82,H*.14,34,0,Math.PI*2);ctx.fill();
-for(let i=0;i<7;i++){let x=i*W/6+Math.sin(distance*.002+i)*12;ctx.fillStyle=i%2?pal[4]:pal[4];ctx.beginPath();ctx.moveTo(x-45,H*.45);ctx.lineTo(x,H*.22+(i%3)*25);ctx.lineTo(x+55,H*.45);ctx.fill();ctx.fillRect(x-4,H*.37,8,H*.15)}
-// trail
-ctx.fillStyle=pal[3];ctx.beginPath();ctx.moveTo(W*.18,H);ctx.lineTo(W*.36,H*.23);ctx.lineTo(W*.64,H*.23);ctx.lineTo(W*.82,H);ctx.closePath();ctx.fill();
-ctx.strokeStyle=level==='city'?'#f8f8f8':'#e8c995';ctx.lineWidth=3;ctx.setLineDash([18,18]);for(let i=1;i<3;i++){let x=W*(.18+i*.213);ctx.beginPath();ctx.moveTo(W/2+(i-1)*W*.11,H);ctx.lineTo(W/2+(i-1)*W*.055,H*.23);ctx.stroke()}ctx.setLineDash([]);
-for(let i=0;i<9;i++){let x=(i*113+Math.sin(distance*.01+i)*22)%W;let yy=(i*87+distance*1.6)%(H*.8)+H*.15;ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(x,yy,2,0,7);ctx.fill()}
+function background(){
+ const p=palettes[level]||palettes.island,sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,p[0]);sky.addColorStop(.58,p[1]);sky.addColorStop(1,p[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#ffe18b';ctx.beginPath();ctx.arc(W*.82,H*.14,34,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<8;i++){let x=i*W/7+Math.sin(distance*.002+i)*12;ctx.fillStyle=p[4];ctx.beginPath();ctx.moveTo(x-48,H*.47);ctx.lineTo(x,H*.22+(i%3)*24);ctx.lineTo(x+55,H*.47);ctx.fill();if(level==='city'){ctx.fillStyle='#d7e5ec';ctx.fillRect(x-17,H*.38,34,H*.1)}}
+ ctx.fillStyle=p[3];ctx.beginPath();ctx.moveTo(W*.16,H);ctx.lineTo(W*.36,H*.23);ctx.lineTo(W*.64,H*.23);ctx.lineTo(W*.84,H);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=level==='city'?'#f8f8f8':'#f5d9a4';ctx.lineWidth=3;ctx.setLineDash([18,18]);for(let i=0;i<2;i++){ctx.beginPath();ctx.moveTo(W*(.5+(i-.5)*.11),H);ctx.lineTo(W*(.5+(i-.5)*.055),H*.23);ctx.stroke()}ctx.setLineDash([]);
+ for(let i=0;i<10;i++){let x=(i*113+Math.sin(distance*.01+i)*22)%W,yy=(i*87+distance*1.6)%(H*.8)+H*.15;ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(x,yy,2,0,7);ctx.fill()}
 }
 function itemY(z){return H*.25+(z/(H*.78))*(H*.72)}
-function drawItems(){for(const it of items){let yy=itemY(it.z),xx=laneX(it.lane),scale=.45+it.z/H*.9;if(it.done)continue;
-if(it.type==='star'){ctx.font=`${27*scale}px Arial`;ctx.textAlign='center';ctx.fillText('⭐',xx,yy)}
-else if(it.type==='rock'){rounded(xx-17*scale,yy-20*scale,34*scale,38*scale,9*scale,'#59636c');ctx.fillStyle='#87939a';ctx.beginPath();ctx.arc(xx-5*scale,yy-9*scale,5*scale,0,7);ctx.fill()}
-else if(it.type==='gate'){rounded(xx-31*scale,yy-29*scale,62*scale,58*scale,9*scale,'#e56b43');ctx.fillStyle='white';ctx.font=`bold ${12*scale}px Arial`;ctx.textAlign='center';ctx.fillText('?',xx,yy+5*scale)}
+function drawItems(){for(const it of items){if(it.done)continue;const yy=itemY(it.z),xx=laneX(it.lane),s=.45+it.z/H*.9;
+ if(it.type==='star'){ctx.font=`${29*s}px Arial`;ctx.textAlign='center';ctx.fillText('⭐',xx,yy)}
+ else if(it.type==='rock'){roundRect(xx-17*s,yy-20*s,34*s,38*s,9*s,'#59636c');ctx.fillStyle='#87939a';ctx.beginPath();ctx.arc(xx-5*s,yy-9*s,5*s,0,7);ctx.fill()}
+ else{roundRect(xx-31*s,yy-29*s,62*s,58*s,9*s,'#e56b43');ctx.fillStyle='white';ctx.font=`bold ${13*s}px Arial`;ctx.textAlign='center';ctx.fillText('?',xx,yy+5*s)}
 }}
-function drawPlayer(){let x=laneX(lane),base=H*.78-y;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,base+14,20,7,0,0,7);ctx.fill();ctx.fillStyle='#14394c';ctx.beginPath();ctx.arc(x,base-22,17,0,7);ctx.fill();ctx.fillStyle='#f0bc8e';ctx.beginPath();ctx.arc(x,base-48,12,0,7);ctx.fill();const outfits={gold:'#ffca43',blue:'#36b8e8',pink:'#f47fae',green:'#58c879'};
-ctx.fillStyle=outfits[hero]||outfits.gold;ctx.fillRect(x-12,base-32,24,22);
-if(hero==='pink'){ctx.fillStyle='#f47fae';ctx.beginPath();ctx.arc(x,base-64,7,0,7);ctx.fill()}
-if(hero==='green'){ctx.fillStyle='#4b9d4d';ctx.fillRect(x-13,base-61,26,6)}
-ctx.fillStyle='#19394b';ctx.fillRect(x-10,base-10,8,19);ctx.fillRect(x+3,base-10,8,19)}
-function draw(){drawBackground();drawItems();drawPlayer();if(active&&!paused&&!gameOver){distance+=speed*.13;
-let nextStage=stage;
-while(nextStage<=rewardMarks.length && distance>=rewardMarks[nextStage-1])nextStage++;
-if(nextStage>stage){stage=nextStage;coins+=5;updateHud();beep(920,.18,'triangle');toast('STAGE UP! +5 STARS')}
-document.getElementById('dist').textContent=Math.floor(distance)}requestAnimationFrame(draw)}
-function spawnItems(){spawn++;
-if(spawn%54===0){let l=Math.floor(Math.random()*3);addItem('star',l)}
-if(spawn%360===0){let l=Math.floor(Math.random()*3);addItem('rock',l)}
-if(distance>gateAt){addItem('gate',1);gateAt+=1050}}
-function step(){if(!active||paused||gameOver){requestAnimationFrame(step);return}
-if(held.left)lane=Math.max(0,lane-0.12);if(held.right)lane=Math.min(2,lane+0.12);lane=Math.round(lane*10)/10;
-if(jumping){y+=vy;vy-=.9;if(y<=0){y=0;jumping=false}}
-spawnItems();for(const it of items){it.z+=speed;if(it.z>H*.57&&!it.done&&it.type!=='gate'&&performance.now()-startedAt>9000){if(Math.abs(lane-it.lane)<.28){it.done=true;if(it.type==='star'){coins++;updateHud();beep(760,.12,'triangle');toast('+1 STAR')}else if(!jumping){endGame('You bumped into an obstacle!')}}else if(it.z>H*.76)it.done=true}
-if(it.type==='gate'&&it.z>H*.57&&!it.done){it.done=true;openPuzzle()}}
-items=items.filter(i=>!i.done&&i.z<H*.85);speed=Math.min(0.95,0.55+distance/15000);requestAnimationFrame(step)}
-function jump(){if(active&&!paused&&!jumping){jumping=true;vy=15;beep(520,.1,'sine')}}
-function openPuzzle(){
-paused=true;questionNo++;
-const box=document.getElementById('answers');box.innerHTML='';
-let correct='',prompt='',opts=[];
-const kind=(questionNo-1)%5;
-if(kind===0){
-let x=Math.floor(Math.random()*8)+3,y=Math.floor(Math.random()*8)+2;
-correct=String(x+y);prompt=`MATH CHALLENGE: ${x} + ${y} = ?`;
-opts=[correct,String(x+y+1),String(Math.max(1,x+y-2)),String(x+y+3)];
-}else if(kind===1){
-let seq=Array.from({length:3},()=>Math.floor(Math.random()*8)+1);
-correct=String(seq[1]);prompt=`MEMORY CHALLENGE: Remember ${seq.join(' • ')}. Which was the middle number?`;
-opts=[correct,String((Number(correct)+1)%9+1),String((Number(correct)+3)%9+1),String((Number(correct)+5)%9+1)];
-}else{
-const words=[['Which one is a fruit?','MANGO','CHAIR','SHOE','ROAD'],['Which one can fly?','BIRD','FISH','TREE','STONE'],['Which one grows on a tree?','COCONUT','SPOON','BUS','BOOK']];
-const q=words[Math.floor(Math.random()*words.length)];
-prompt='WORD CHALLENGE: '+q[0];correct=q[1];opts=q.slice(1);
-}
-if(kind===3){
-const shapes=[['🔴','🔵','🔴','🔴'],['⭐','🌙','⭐','⭐'],['🍎','🍌','🍎','🍎']];
-const q=shapes[Math.floor(Math.random()*shapes.length)];
-correct=q[1];prompt=`PATTERN CHALLENGE: Which symbol is different? ${q.join('  ')}`;
-opts=[q[0],q[1],q[2],q[3]];
-}else if(kind===4){
-const qs=[['How many days are in a week?','7','5','8','10'],['Which is the largest?','9','3','6','2'],['What comes after J?','K','H','I','L']];
-const q=qs[Math.floor(Math.random()*qs.length)];
-prompt='QUICK THINK: '+q[0];correct=q[1];opts=q.slice(1);
-}
-opts=[...new Set(opts)];
-while(opts.length<4)opts.push(String(Math.floor(Math.random()*20)+1));
-opts.sort(()=>Math.random()-.5);
-document.getElementById('question').textContent=prompt;
-opts.forEach(value=>{
-let btn=document.createElement('button');btn.className='answer';btn.textContent=value;
-btn.onclick=()=>{
-document.getElementById('puzzle').style.display='none';paused=false;
-if(value===correct){solved++;coins+=3;updateHud();beep(880,.16,'triangle');toast('Correct! +3 stars')}
-else{beep(180,.2,'sawtooth');toast('Not quite! Keep going!')}
-};
-box.appendChild(btn);
-});
-document.getElementById('puzzle').style.display='flex';
-}
-function endGame(msg){
-best=Math.max(best,Math.floor(distance));
-try{localStorage.setItem('islandQuestBest',String(best))}catch(e){}
-updateHud();gameOver=true;active=false;document.getElementById('overlay').style.display='flex';document.querySelector('#overlay h1').innerHTML='TRAIL<br>FINISHED';document.querySelector('#overlay p').innerHTML=msg+`<br>⭐ Stars: ${coins} &nbsp; 🧠 Puzzles: ${solved}<br>Try again and beat your score!`;document.getElementById('start').textContent='PLAY AGAIN'}
-try{best=Number(localStorage.getItem('islandQuestBest')||0)}catch(e){best=0}
-
-try{
-const today=new Date().toLocaleDateString();
-const claimed=localStorage.getItem('islandQuestDaily')===today;
-const gift=document.getElementById('dailyReward');
-gift.textContent=claimed?'🎁 DAILY GIFT CLAIMED':'🎁 CLAIM DAILY GIFT';
-gift.onclick=()=>{
-const now=new Date().toLocaleDateString();
-if(localStorage.getItem('islandQuestDaily')===now){toast('Daily gift already claimed');return}
-localStorage.setItem('islandQuestDaily',now);
-gift.textContent='🎁 DAILY GIFT CLAIMED';
-coins+=10;updateHud();beep(880,.16,'triangle');toast('Daily gift! +10 stars');
-};
-}catch(e){}
-
-document.getElementById('soundToggle').onclick=()=>{
-soundOn=!soundOn;document.getElementById('soundToggle').textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF';
-if(soundOn)beep(660,.12,'triangle');
-};
-function start(){hero=document.getElementById('hero').value;level=document.getElementById('level').value;reset();startedAt=performance.now();active=true;document.getElementById('overlay').style.display='none';document.querySelector('#overlay h1').innerHTML='ISLAND<br>QUEST';document.getElementById('start').textContent='START ADVENTURE';requestAnimationFrame(step)}
-document.getElementById('start').onclick=start;
-function bind(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))}
-bind('left','left');bind('right','right');document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')held.left=true;if(e.key==='ArrowRight'||e.key==='d')held.right=true;if(e.key===' '||e.key==='ArrowUp')jump()});
+function drawPlayer(){const x=laneX(lane),base=H*.78-playerY;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,base+14,20,7,0,0,7);ctx.fill();ctx.fillStyle='#14394c';ctx.beginPath();ctx.arc(x,base-22,17,0,7);ctx.fill();ctx.fillStyle='#f0bc8e';ctx.beginPath();ctx.arc(x,base-48,12,0,7);ctx.fill();const outfits={gold:'#ffca43',blue:'#36b8e8',pink:'#f47fae',green:'#58c879'};ctx.fillStyle=outfits[hero]||outfits.gold;ctx.fillRect(x-12,base-32,24,22);ctx.fillStyle='#19394b';ctx.fillRect(x-10,base-10,8,19);ctx.fillRect(x+3,base-10,8,19)}
+function draw(){background();drawItems();drawPlayer();requestAnimationFrame(draw)}
+function spawnItems(){spawn++;if(spawn%48===0)addItem('star',Math.floor(Math.random()*3));if(spawn%210===0)addItem('rock',Math.floor(Math.random()*3));if(distance>=gateAt){addItem('gate',1);gateAt+=650}}
+function updateStage(){let s=1;for(const mark of stageMarks)if(distance>=mark)s++;if(s>stage){stage=s;coins+=5;beep(920,.16,'triangle');toast('STAGE '+stage+'! +5 ⭐')}hud()}
+function tick(now){if(!active||paused||gameOver){lastTime=now;requestAnimationFrame(tick);return}const dt=Math.min((now-lastTime)/16.67||1,2);lastTime=now;elapsed+=dt;
+ if(held.left)lane=Math.max(0,lane-.12*dt);if(held.right)lane=Math.min(2,lane+.12*dt);
+ if(jumping){playerY+=vy*dt;vy-=.9*dt;if(playerY<=0){playerY=0;jumping=false}}
+ const multiplier=$('difficulty').value==='easy'?.72:$('difficulty').value==='fast'?1.22:1;
+ distance+=speed*.13*dt*multiplier;saveBest();updateStage();spawnItems();
+ for(const it of items){it.z+=speed*dt*1.65;
+  if(it.z>H*.52&&!it.done&&elapsed>70){if(Math.abs(lane-it.lane)<.36){it.done=true;if(it.type==='star'){coins++;hud();beep(760,.1,'triangle');toast('+1 STAR')}else if(it.type==='rock'){if(playerY<18)endGame('You hit an obstacle!')}else openPuzzle()}else if(it.z>H*.75)it.done=true}
+ }
+ items=items.filter(i=>!i.done&&i.z<H*.86);hud();requestAnimationFrame(tick)}
+function jump(){if(active&&!paused&&!jumping){jumping=true;vy=14;beep(520,.09)}}
+function openPuzzle(){paused=true;questionNo++;const box=$('answers');box.innerHTML='';let correct,prompt,opts;const kind=(questionNo-1)%5;
+ if(kind===0){let a=3+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);correct=String(a+b);prompt=`MATH: ${a} + ${b} = ?`;opts=[correct,String(a+b+1),String(a+b-2),String(a+b+3)]}
+ else if(kind===1){let a=Array.from({length:3},()=>1+Math.floor(Math.random()*9));correct=String(a[1]);prompt=`MEMORY: ${a.join(' • ')} — what was the middle number?`;opts=[correct,String((+correct+2)%9+1),String((+correct+4)%9+1),String((+correct+6)%9+1)]}
+ else if(kind===2){prompt='Which one is a fruit?';correct='MANGO';opts=['MANGO','CHAIR','ROAD','SHOE']}
+ else if(kind===3){prompt='PATTERN: 🔴 🔵 🔴 — which symbol is different?';correct='🔵';opts=['🔴','🔵','🟢','🟡']}
+ else{prompt='How many days are in a week?';correct='7';opts=['7','5','8','10']}
+ opts.sort(()=>Math.random()-.5);$('question').textContent=prompt;opts.forEach(v=>{const b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>{$('puzzle').style.display='none';paused=false;if(v===correct){solved++;coins+=3;beep(880,.15,'triangle');toast('Correct! +3 ⭐')}else{beep(180,.15,'sawtooth');toast('Keep going!')}hud();lastTime=performance.now()};box.appendChild(b)});$('puzzle').style.display='flex'}
+function endGame(msg){saveBest();gameOver=true;active=false;hud();$('pause').style.display='none';$('overlay').style.display='flex';$('overlay').querySelector('h1').textContent='RUN FINISHED';$('overlay').querySelectorAll('p')[0].innerHTML=msg+`<br>⭐ Stars: ${coins} · 🧠 Puzzles: ${solved}<br>Distance: ${Math.floor(distance)} m · Best: ${best} m`;$('start').textContent='PLAY AGAIN'}
+function start(){hero=$('hero').value;level=$('level').value;reset();active=true;lastTime=performance.now();$('overlay').style.display='none';$('pause').style.display='block';$('tip').textContent='Collect ⭐ stars • Jump over rocks • Solve brain gates • Reach the next stage!';requestAnimationFrame(tick)}
+function menu(){active=false;paused=false;$('pause').style.display='none';$('pauseScreen').style.display='none';$('overlay').style.display='flex';$('overlay').querySelector('h1').textContent='ISLAND QUEST';$('overlay').querySelectorAll('p')[0].innerHTML='<b>RUN • DODGE • THINK</b><br>Explore six colourful worlds. Collect stars, avoid obstacles, beat stages and solve quick brain challenges.';$('start').textContent='START ADVENTURE'}
+function bind(id,k){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))}
+bind('left','left');bind('right','right');$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')held.left=true;if(e.key==='ArrowRight'||e.key==='d')held.right=true;if(e.key===' '||e.key==='ArrowUp')jump();if(e.key==='Escape'&&active)pauseGame()});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')held.left=false;if(e.key==='ArrowRight'||e.key==='d')held.right=false});
-updateHud();draw();
+function pauseGame(){if(!active)return;paused=true;$('pauseScreen').style.display='flex'}
+$('pause').onclick=pauseGame;$('resume').onclick=()=>{paused=false;$('pauseScreen').style.display='none';lastTime=performance.now()};$('restart').onclick=()=>{$('pauseScreen').style.display='none';start()};$('home').onclick=menu;
+$('start').onclick=start;
+$('soundToggle').onclick=()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF';if(soundOn)beep(660,.1)};
+loadBest();hud();
+try{const today=new Date().toISOString().slice(0,10),claimed=localStorage.getItem('islandQuestDaily')===today;if(claimed)$('dailyReward').textContent='🎁 GIFT CLAIMED';$('dailyReward').onclick=()=>{const d=new Date().toISOString().slice(0,10);if(localStorage.getItem('islandQuestDaily')===d){toast('Gift already claimed today');return}localStorage.setItem('islandQuestDaily',d);coins+=10;hud();$('dailyReward').textContent='🎁 GIFT CLAIMED';toast('Daily gift +10 ⭐');beep(880,.15,'triangle')}}catch(e){}
+draw();
 })();
 </script>
 </body></html>
