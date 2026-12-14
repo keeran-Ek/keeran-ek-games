@@ -45,7 +45,7 @@ h1{font-size:29px;line-height:1.05;margin:0;color:#ffe082}p{font-size:13px;line-
 <script>
 (()=>{
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,active=false,paused=false,gameOver=false;
-let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=1.6,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island',soundOn=true,best=0,audioCtx=null;
+let lane=1,y=0,vy=0,jumping=false,coins=0,distance=0,solved=0,speed=0.75,items=[],spawn=0,gateAt=1050,questionNo=0,startedAt=0,hero='gold',level='island',soundOn=true,best=0,audioCtx=null;
 const held={left:false,right:false};
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const laneX=i=>W*(.29+i*.21);
@@ -62,7 +62,7 @@ osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioC
 }catch(e){}
 }
 function toast(t){const e=document.getElementById('message');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',1000)}
-function reset(){lane=1;y=0;vy=0;jumping=false;coins=0;distance=0;solved=0;speed=1.6;items=[];spawn=0;gateAt=1050;gameOver=false;startedAt=0;paused=false;updateHud()}
+function reset(){lane=1;y=0;vy=0;jumping=false;coins=0;distance=0;solved=0;speed=0.75;items=[];spawn=0;gateAt=1050;gameOver=false;startedAt=0;paused=false;updateHud()}
 function updateHud(){
 document.getElementById('coins').textContent=coins;
 document.getElementById('dist').textContent=Math.floor(distance);
@@ -100,14 +100,14 @@ ctx.fillStyle='#19394b';ctx.fillRect(x-10,base-10,8,19);ctx.fillRect(x+3,base-10
 function draw(){drawBackground();drawItems();drawPlayer();if(active&&!paused&&!gameOver){distance+=speed*.13;document.getElementById('dist').textContent=Math.floor(distance)}requestAnimationFrame(draw)}
 function spawnItems(){spawn++;
 if(spawn%54===0){let l=Math.floor(Math.random()*3);addItem('star',l)}
-if(spawn%150===0){let l=Math.floor(Math.random()*3);addItem('rock',l)}
+if(spawn%240===0){let l=Math.floor(Math.random()*3);addItem('rock',l)}
 if(distance>gateAt){addItem('gate',1);gateAt+=1050}}
 function step(){if(!active||paused||gameOver){requestAnimationFrame(step);return}
 if(held.left)lane=Math.max(0,lane-0.12);if(held.right)lane=Math.min(2,lane+0.12);lane=Math.round(lane*10)/10;
 if(jumping){y+=vy;vy-=.9;if(y<=0){y=0;jumping=false}}
-spawnItems();for(const it of items){it.z+=speed;if(it.z>H*.73&&!it.done&&it.type!=='gate'&&performance.now()-startedAt>4500){if(Math.abs(lane-it.lane)<.42){it.done=true;if(it.type==='star'){coins++;updateHud();beep(760,.12,'triangle');toast('+1 STAR')}else if(!jumping){endGame('You bumped into an obstacle!')}}else if(it.z>H*.76)it.done=true}
+spawnItems();for(const it of items){it.z+=speed;if(it.z>H*.73&&!it.done&&it.type!=='gate'&&performance.now()-startedAt>9000){if(Math.abs(lane-it.lane)<.28){it.done=true;if(it.type==='star'){coins++;updateHud();beep(760,.12,'triangle');toast('+1 STAR')}else if(!jumping){endGame('You bumped into an obstacle!')}}else if(it.z>H*.76)it.done=true}
 if(it.type==='gate'&&it.z>H*.73&&!it.done){it.done=true;openPuzzle()}}
-items=items.filter(i=>!i.done&&i.z<H*.85);speed=Math.min(2.6,1.6+distance/7000);requestAnimationFrame(step)}
+items=items.filter(i=>!i.done&&i.z<H*.85);speed=Math.min(1.25,0.75+distance/12000);requestAnimationFrame(step)}
 function jump(){if(active&&!paused&&!jumping){jumping=true;vy=15;beep(520,.1,'sine')}}
 function openPuzzle(){
 paused=true;questionNo++;
